@@ -6,15 +6,12 @@ location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
   anchor: NFR-2
 parents: []
-text: 'Deterministic CI Gate
+text: |-
+  Deterministic CI Gate
+  Running `sdd-ui check --strict` must provide a fast, deterministic exit code for CI and pre-merge verification.
 
-  Running `sdd-ui check --strict` must provide a fast, deterministic exit code for
-  CI and pre-merge verification.
-
-
-  - Exit non-zero if any node is `invalidated`, unapproved (`proposed`), or drifted
-  from its source Markdown file.'
-recorded_at: '2026-12-21T02:49:18Z'
-verbatim_ref: ''
+  - Exit non-zero if any node is `invalidated`, unapproved (`proposed`), or drifted from its source Markdown file.
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

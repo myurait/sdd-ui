@@ -1,0 +1,20 @@
+id: QA-adurif91
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements-analysis-questions.md
+  anchor: Q1
+parents: []
+text: |-
+  【論点】: Which delivery guarantee should the dispatcher enforce?
+  Context: Related to FR-2. Downstream webhook endpoints occasionally time out after processing a payload.
+  A. Best-effort at-most-once delivery with no retries.
+  B. At-least-once delivery paired with a deterministic `Idempotency-Key` header on every attempt.
+
+  【決定・回答】
+  B
+recorded_at: 2026-12-21T11:53:50Z
+verbatim_ref: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements-analysis-questions.md#Q1
+replaced_by: []
+baseline: false

@@ -6,24 +6,18 @@ location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
   anchor: BR-2
 parents:
-- id: FR-5
-  role: 前提
-  hash: ZQIa-LV6Po4bo1uqhqrY1nyBUsmnv_MeWN8GdohFpEw=
-- id: ADR-004
-  role: 前提
-  hash: JCX7zbmEf00hBbxwK13r7syLwFB1xgk2MQ9KFymvVzs=
-text: 'Operational Meta-Question Exclusion
-
+  - id: FR-5
+    role: 前提
+    hash: 22_P5hY-FwiebdtZjJxcguGF31OY2KVRwwa6uLp7Y7A
+  - id: ADR-004
+    role: 前提
+    hash: 5iu2dKesrSHaQZumb8QDSNnYSs-u1gTZ4M8cfQZPC6c
+text: |-
+  Operational Meta-Question Exclusion
   Derived from FR-5 and ADR-004.
 
-
-  Process-level meta-questions (such as retrospective reflection prompts, learning-log
-  selections, or bulk stage-gate approval checklists) are excluded from the specification
-  graph whenever changing their answer would not alter product requirements, architecture,
-  implementation, or verification criteria. If a reviewer records an actual specification
-  change inside a meta-question answer, that change must be captured as an independent
-  specification node.'
-recorded_at: '2026-12-21T02:49:18Z'
-verbatim_ref: ''
+  Process-level meta-questions (such as retrospective reflection prompts, learning-log selections, or bulk stage-gate approval checklists) are excluded from the specification graph whenever changing their answer would not alter product requirements, architecture, implementation, or verification criteria. If a reviewer records an actual specification change inside a meta-question answer, that change must be captured as an independent specification node.
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

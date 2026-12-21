@@ -128,7 +128,7 @@ export function main(argv: string[]): void {
   try {
     parsed = JSON.parse(child.stdout);
   } catch {
-    print(failed("ledger の JSON 出力を解釈できませんでした"));
+    print(failed("sdd-ui の JSON 出力を解釈できませんでした"));
     return;
   }
 
@@ -146,7 +146,7 @@ export function main(argv: string[]): void {
     return;
   }
 
-  // gate モードは Python 側の gate_blocked（未処理の失効・未承認提案）のみで合否を判定し、
+  // gate モードは sdd-ui 側の gate_blocked（未処理の失効・未承認提案）のみで合否を判定し、
   // 書式警告（ID未付与）などの advisory 報告単体ではゲートをブロックしない
   const blockingReports = (parsed.reports ?? [])
     .filter((r) => r.kind !== "書式警告（ID未付与）")

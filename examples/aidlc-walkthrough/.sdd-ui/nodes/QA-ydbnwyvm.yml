@@ -1,0 +1,20 @@
+id: QA-ydbnwyvm
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements-analysis-questions.md
+  anchor: Q2
+parents: []
+text: |-
+  【論点】: How should multi-tenant preference and quota isolation be enforced?
+  Context: Related to FR-1 and FR-3. Noisy tenants must not starve other workspaces.
+  A. Shared global queue with best-effort fairness.
+  B. Explicit `tenant_id` partitioning with tenant-scoped configuration and rate budgets.
+
+  【決定・回答】
+  B
+recorded_at: 2026-12-21T11:53:50Z
+verbatim_ref: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements-analysis-questions.md#Q2
+replaced_by: []
+baseline: false

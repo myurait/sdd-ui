@@ -1,7 +1,7 @@
 schema: 3
 tool_version: 0.1.0
+baseline_commit: 33ea69d9ea1cdf82b126df674695568c3fbbbc70
 documents:
-- path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
-- path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
-- path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
-baseline_commit: efba8bb13e655b932ce761539330e90ca086f951
+  - path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
+  - path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
+  - path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md

@@ -52,16 +52,19 @@
 
 ## 快速开始
 
-### 安装
+### 安装 / 运行（需要 Node.js >= 20）
 
 ```bash
-# 使用 uv（推荐）
-uv tool install sdd-ui
+# 使用 npx 直接运行（无需全局安装）
+npx sdd-ui --help
 
-# 或从源码安装
+# 或全局安装
+npm i -g sdd-ui
+
+# 或从源码构建
 git clone https://github.com/myurait/sdd-ui.git
 cd sdd-ui
-uv sync
+npm ci && npm run build
 ```
 
 ### 在 Kiro 或 GitHub Spec Kit 仓库中使用

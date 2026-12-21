@@ -52,16 +52,19 @@ SDD workflows generate rich Markdown artifacts (`requirements.md`, `spec.md`, `r
 
 ## Quickstart
 
-### Install
+### Install / Run (Node.js >= 20)
 
 ```bash
-# With uv (recommended)
-uv tool install sdd-ui
+# Run directly with npx (no global install required)
+npx sdd-ui --help
+
+# Or install globally
+npm i -g sdd-ui
 
 # Or from source
 git clone https://github.com/myurait/sdd-ui.git
 cd sdd-ui
-uv sync
+npm ci && npm run build
 ```
 
 ### Run on a Kiro or GitHub Spec Kit Repository

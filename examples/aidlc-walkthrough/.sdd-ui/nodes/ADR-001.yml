@@ -6,23 +6,18 @@ location:
   path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
   anchor: ADR-001
 parents:
-- id: FR-1
-  role: 前提
-  hash: DOkr_o_fjeSKMJZCYV6xyNH-MBH2viTL9hweOKlQIZI=
-text: 'Pluggable Channel Adapter Interface
-
+  - id: FR-1
+    role: 前提
+    hash: y6zR8U99-fNBrVIkJvLnSxBx8Vks8Ss6rYcZPTMcsKI
+text: |-
+  Pluggable Channel Adapter Interface
   Implements FR-1.
 
-
-  Define a minimal `ChannelAdapter` protocol implemented for Email (`SMTPAdapter`)
-  and Webhook (`HTTPWebhookAdapter`):
-
+  Define a minimal `ChannelAdapter` protocol implemented for Email (`SMTPAdapter`) and Webhook (`HTTPWebhookAdapter`):
   - `send(event, destination) -> DeliveryResult`
-
   - Adapters validate destination syntax before network dispatch.
-
-  - Global concurrency limit is shared across all tenants.'
-recorded_at: '2026-12-21T02:51:33Z'
-verbatim_ref: ''
+  - Global concurrency limit is shared across all tenants.
+recorded_at: 2026-12-21T11:53:50Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

@@ -6,24 +6,19 @@ location:
   path: specs/001-webhook-dispatcher/research.md
   anchor: RES-Transactional-Outbox-with-Skip-Locked-Po
 parents:
-- id: FR-004
-  role: 前提
-  hash: 39mhBAdRtodYzvH9Q-3grDvqJ4LxUscrJXAxMn8jZDc=
-- id: FR-004b
-  role: 前提
-  hash: zJF-OY-kXgQzqge3ajmGCKofiYmAeHGKlXyXGau2Tyo=
-text: 'Transactional Outbox with Skip-Locked Polling
-
+  - id: FR-004
+    role: 前提
+    hash: Sy5pwVol0zFvnqFmdZFqvqwmhETRdWbSFjsnCdROB4g
+  - id: FR-004b
+    role: 前提
+    hash: bsfRobYKtK0Op4hPoFn3pPVBdSCGNVdS0N2yLLtMZiA
+text: |-
+  Transactional Outbox with Skip-Locked Polling
   Related to FR-004 and FR-004b.
 
-
-  - **Choice**: Store pending deliveries in a Postgres `webhook_outbox` table written
-  in the same transaction as domain state changes; workers claim batches with `SELECT
-  ... FOR UPDATE SKIP LOCKED`.
-
-  - **Rationale**: Eliminates dual-write anomalies without requiring an external message
-  broker for initial scale, and keeps circuit-breaker cooldown state atomic per endpoint.'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  - **Choice**: Store pending deliveries in a Postgres `webhook_outbox` table written in the same transaction as domain state changes; workers claim batches with `SELECT ... FOR UPDATE SKIP LOCKED`.
+  - **Rationale**: Eliminates dual-write anomalies without requiring an external message broker for initial scale, and keeps circuit-breaker cooldown state atomic per endpoint.
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

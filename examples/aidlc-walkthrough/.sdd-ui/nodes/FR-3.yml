@@ -6,17 +6,15 @@ location:
   path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
   anchor: FR-3
 parents:
-- id: QA-jfdrxldk
-  role: 前提
-  hash: yu0BzZurXSotjtyup7y0kJVpjwazmGIE3Gwsw3JB0tc=
-text: 'Tenant Notification Preferences
+  - id: QA-ydbnwyvm
+    role: 前提
+    hash: L7ancqgvcnh35LH3OcUW0ciFfVlP96oIjV5vJzSwCh4
+text: |-
+  Tenant Notification Preferences
+  Tenants can configure enabled channels, event subscriptions, and quiet-hours windows per workspace.
 
-  Tenants can configure enabled channels, event subscriptions, and quiet-hours windows
-  per workspace.
-
-
-  - Preference boundaries are isolated by `tenant_id` (Q2).'
-recorded_at: '2026-12-21T02:51:33Z'
-verbatim_ref: ''
+  - Preference boundaries are isolated by `tenant_id` (Q2).
+recorded_at: 2026-12-21T11:53:50Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

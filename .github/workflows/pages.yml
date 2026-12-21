@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "demo/**"
-      - "src/sdd_ui/ui_assets/canvas.html"
+      - "src/ui_assets/canvas.html"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,16 +26,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Refresh index.html from latest canvas.html
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          html = Path("src/sdd_ui/ui_assets/canvas.html").read_text(encoding="utf-8")
-          Path("demo/index.html").write_text(
-              html.replace("<script>", "<script>window.SDD_UI_DEMO = true;</script>\n<script>", 1),
-              encoding="utf-8",
-          )
-          PY
+          node - <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const html = readFileSync("src/ui_assets/canvas.html", "utf8");
+          const idx = html.indexOf("<script>");
+          if (idx < 0) throw new Error("Missing <script> tag in canvas.html");
+          const boot = "<script>window.SDD_UI_DEMO = true;</script>\n<script>";
+          writeFileSync("demo/index.html", `${html.slice(0, idx)}${boot}${html.slice(idx + "<script>".length)}`, "utf8");
+          JS
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -6,20 +6,14 @@ location:
   path: specs/001-webhook-dispatcher/spec.md
   anchor: US-3
 parents: []
-text: 'Delivery Observability and Replay (Priority: P2)
-
-  As a developer, I want to inspect delivery logs and manually replay failed webhook
-  events from the last 30 days.
-
+text: |-
+  Delivery Observability and Replay (Priority: P2)
+  As a developer, I want to inspect delivery logs and manually replay failed webhook events from the last 30 days.
 
   **Acceptance Scenarios**:
-
-  1. Given a failed delivery attempt, when viewing the delivery log, then HTTP status
-  code, latency, and truncated response body are visible.
-
-  2. Given a failed event within 30 days, when triggering replay, then a new delivery
-  attempt is queued with a fresh attempt ID.'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  1. Given a failed delivery attempt, when viewing the delivery log, then HTTP status code, latency, and truncated response body are visible.
+  2. Given a failed event within 30 days, when triggering replay, then a new delivery attempt is queued with a fresh attempt ID.
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

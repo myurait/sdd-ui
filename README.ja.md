@@ -52,9 +52,11 @@ SDD 開発では `requirements.md` / `spec.md` / `research.md` / `data-model.md`
 
 ## クイックスタート
 
+Node.js 20 以上が必要です。
+
 ```bash
-# インストール
-uv tool install sdd-ui
+# npx でそのまま実行（または npm i -g sdd-ui でグローバル導入）
+npm i -g sdd-ui
 
 # Kiro / GitHub Spec Kit リポジトリへの導入
 sdd-ui init

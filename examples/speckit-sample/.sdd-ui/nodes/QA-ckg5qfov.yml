@@ -1,0 +1,20 @@
+id: QA-ckg5qfov
+kind: answer
+origin: 一次回答
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: CL-2
+parents:
+  - id: FR-006
+    role: 前提
+    hash: QB4u3PcpTSn1xsdT2b5ebrxTKD30xXzYElmxd5cYD6I
+text: |-
+  【論点】How many bytes of downstream response body should delivery logs (FR-006) store?
+
+  【決定・回答】
+  Store at most 4 KB of UTF-8 response body after stripping sensitive headers.
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: specs/001-webhook-dispatcher/spec.md#CL-2
+replaced_by: []
+baseline: false

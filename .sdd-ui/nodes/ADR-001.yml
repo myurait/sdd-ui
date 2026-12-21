@@ -6,29 +6,20 @@ location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
   anchor: ADR-001
 parents:
-- id: FR-1
-  role: 前提
-  hash: LRwhLLwBHzQ0Iw5DkgRaEUxXXMRfMcl65v8dPTYr8oQ=
-text: 'Isolated YAML + JSONL Sidecar Architecture
-
+  - id: FR-1
+    role: 前提
+    hash: 5jvTwTsAFljIM_iQUrFCOa5Gr8dMrxt6vOGGwbBHpeY
+text: |-
+  Isolated YAML + JSONL Sidecar Architecture
   Implements FR-1 and Q1.
 
-
   All provenance state lives under `.sdd-ui/`:
+  - `.sdd-ui/nodes/<UID>.yml`: declarative node snapshot (source location, parents, status, text, parent hashes at approval).
+  - `.sdd-ui/proposals/<UID>.json`: pending AI review proposals kept separate from committed node state.
+  - `.sdd-ui/history.jsonl`: append-only audit log of every human approval, rebind, replacement, revalidation, and discard.
 
-  - `.sdd-ui/nodes/<UID>.yml`: declarative node snapshot (source location, parents,
-  status, text, parent hashes at approval).
-
-  - `.sdd-ui/proposals/<UID>.json`: pending AI review proposals kept separate from
-  committed node state.
-
-  - `.sdd-ui/history.jsonl`: append-only audit log of every human approval, rebind,
-  replacement, revalidation, and discard.
-
-
-  Source Markdown files are treated as read-only truth during sync and are never rewritten
-  with management tags.'
-recorded_at: '2026-12-21T02:49:18Z'
-verbatim_ref: ''
+  Source Markdown files are treated as read-only truth during sync and are never rewritten with management tags.
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false
