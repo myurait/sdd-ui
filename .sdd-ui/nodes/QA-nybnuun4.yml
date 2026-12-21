@@ -1,0 +1,26 @@
+id: QA-nybnuun4
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements-analysis-questions.md
+  anchor: Q2
+parents: []
+text: '【論点】: How should specification revisions affect permanent IDs?
+
+  Context: Related to FR-2 and FR-3. Specifications evolve across iterations and handoffs.
+
+  A. Append version numbers (`FR-n-v2`) to headings inside source Markdown files on
+  every revision.
+
+  B. Preserve clean stable IDs (`FR-n`) in source Markdown and track revision lineage
+  inside `.sdd-ui/` via `replace` and `rebind` history events.
+
+
+  【決定・回答】
+
+  B'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements-analysis-questions.md#Q2
+replaced_by: []
+baseline: false

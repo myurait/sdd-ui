@@ -1,0 +1,25 @@
+id: FR-2
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
+  anchor: FR-2
+parents:
+- id: QA-w9vyf3s2
+  role: 前提
+  hash: XrwitHyFfjfpqAGQRdVdJIw6InmBX61FVR0lYPsm9NQ=
+text: 'Delivery Retry and Dead-Letter Queue
+
+  Transient delivery failures must be retried with bounded exponential backoff and
+  routed to a Dead-Letter Queue (DLQ) after max attempts.
+
+
+  - At-least-once delivery is guaranteed using per-event idempotency keys (Q1).
+
+  - Operators can inspect and replay DLQ messages without duplicating already-delivered
+  events.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

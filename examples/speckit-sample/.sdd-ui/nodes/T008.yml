@@ -1,0 +1,20 @@
+id: T008
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T008
+parents:
+- id: US-2
+  role: 前提
+  hash: lYBXxRNd0WFtsrJLN_1LqzgcPzdcZIBWdCMGYrz6RdM=
+- id: T007
+  role: 前提
+  hash: 4ZR8MuaBg0zlMnsOdNGulLZhD_3CB8e__Et_JW-xZ7Q=
+text: '[US2] Implement jittered exponential backoff scheduler for HTTP 429/5xx responses
+  (depends on T007)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

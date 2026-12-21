@@ -1,0 +1,17 @@
+id: SC-001
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: SC-001
+parents:
+- id: FR-004
+  role: 前提
+  hash: 39mhBAdRtodYzvH9Q-3grDvqJ4LxUscrJXAxMn8jZDc=
+text: 99.5% of webhook deliveries to healthy endpoints complete in under 2 seconds
+  from event commit. (FR-004)
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

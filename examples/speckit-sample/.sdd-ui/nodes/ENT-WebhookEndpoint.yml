@@ -1,0 +1,27 @@
+id: ENT-WebhookEndpoint
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/data-model.md
+  anchor: ENT-WebhookEndpoint
+parents:
+- id: FR-001
+  role: 前提
+  hash: KljZEoKhjbTTggo03VJsiG2iGOkDx6IpzSzKzgtKefw=
+- id: FR-003
+  role: 前提
+  hash: wadP2Yb6CEmqWvHTIADGZO_4tbZh2W9UjXBiwzLSNl4=
+text: 'WebhookEndpoint
+
+  Implements FR-001 and FR-003.
+
+  - **Description**: Registered HTTPS callback target owned by a tenant.
+
+  - **Key fields**: `id`, `tenant_id`, `url`, `status` (`pending_verification` | `active`
+  | `circuit_open`), `primary_secret_hash`, `secondary_secret_hash`, `rotation_expires_at`,
+  `consecutive_failures`, `cooldown_until`.'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

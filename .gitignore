@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.sdd-ui/.clone-id
+.sdd-ui/.view/
+.sdd-ui/.inbox/
+.sdd-ui/proposals/
+examples/*/.sdd-ui/.clone-id
+examples/*/.sdd-ui/.view/
+examples/*/.sdd-ui/.inbox/

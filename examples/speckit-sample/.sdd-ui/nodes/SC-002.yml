@@ -1,0 +1,17 @@
+id: SC-002
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: SC-002
+parents:
+- id: FR-001
+  role: 前提
+  hash: KljZEoKhjbTTggo03VJsiG2iGOkDx6IpzSzKzgtKefw=
+text: Zero SSRF bypasses across IPv4/IPv6 private CIDRs and DNS-rebinding test cases.
+  (FR-001)
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

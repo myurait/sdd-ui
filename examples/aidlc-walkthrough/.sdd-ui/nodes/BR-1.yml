@@ -1,0 +1,25 @@
+id: BR-1
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md
+  anchor: BR-1
+parents:
+- id: ADR-001
+  role: 前提
+  hash: X3ixWs4khBtmdhkg8LBTC6nfYGmA5I28kuF0se4cS8I=
+text: 'Per-Channel Payload Formatter
+
+  Derived from ADR-001.
+
+
+  Format outbound event payloads according to the target channel:
+
+  - Email: render subject line + plain-text and HTML body templates.
+
+  - Webhook: serialize canonical JSON envelope with `event_id`, `type`, and `occurred_at`.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

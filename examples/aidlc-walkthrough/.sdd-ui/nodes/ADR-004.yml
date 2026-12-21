@@ -1,0 +1,22 @@
+id: ADR-004
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
+  anchor: ADR-004
+parents:
+- id: FR-3
+  role: 前提
+  hash: 2YXu0-00re8H4ITIFAMLwtNmgcrUbxsWnKJsVdalcbA=
+text: 'Tenant Preference Read-Through Cache
+
+  Implements FR-3.
+
+
+  Cache per-tenant channel preferences and quiet-hours windows in Redis with a 60-second
+  TTL and explicit cache invalidation on preference updates.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

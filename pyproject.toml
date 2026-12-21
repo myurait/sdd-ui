@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sdd-ui"
+version = "0.1.0"
+description = "Interactive DAG and approval UI for Spec-Driven Development (Kiro, GitHub Spec Kit, AI-DLC)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6.0"]
+keywords = ["sdd", "spec-driven-development", "kiro", "spec-kit", "ai-dlc", "dag", "specifications"]
+
+[project.scripts]
+sdd-ui = "sdd_ui.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sdd_ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

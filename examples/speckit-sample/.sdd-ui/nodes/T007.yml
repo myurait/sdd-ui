@@ -1,0 +1,23 @@
+id: T007
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T007
+parents:
+- id: US-2
+  role: 前提
+  hash: lYBXxRNd0WFtsrJLN_1LqzgcPzdcZIBWdCMGYrz6RdM=
+- id: T005
+  role: 前提
+  hash: ZOpwHeqxq7kYbIf23thX3b6BDlTo_6-wrMZRLTnHZqo=
+- id: T006
+  role: 前提
+  hash: EOI5IuxDPS1i7NRI63xsiao30MQ8df8JP3zo8zqySyk=
+text: '[US2] Implement `SKIP LOCKED` delivery worker loop with 3-second HTTP timeout
+  (depends on T005, T006)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

@@ -1,0 +1,27 @@
+id: QA-atc9ql1a
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements-analysis-questions.md
+  anchor: Q3
+parents: []
+text: '【論点】: How should existing SDD repositories without parent links be adopted?
+
+  Context: Related to FR-5. Teams frequently introduce SDD-UI mid-project on existing
+  AI-DLC, Kiro, or Spec Kit repos.
+
+  A. Automatically attach parents using fuzzy keyword similarity during sync.
+
+  B. Use a two-stage hybrid workflow: zero-false-positive deterministic adoption (`sdd-ui
+  adopt`) first, followed by explicit AI semantic proposals (`sdd-ui propose`) reviewed
+  in the UI.
+
+
+  【決定・回答】
+
+  B'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements-analysis-questions.md#Q3
+replaced_by: []
+baseline: false

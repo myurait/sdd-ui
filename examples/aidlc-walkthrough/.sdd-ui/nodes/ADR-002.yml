@@ -1,0 +1,23 @@
+id: ADR-002
+kind: spec
+origin: 整理
+status: discarded
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
+  anchor: ADR-002
+parents:
+- id: FR-2
+  role: 前提
+  hash: RRvbK_YyNvrWl4CrGrJYsfQgpeE70gSpDxau8OTrw14=
+text: 'Synchronous In-Request HTTP Delivery Worker
+
+  Implements FR-2.
+
+
+  Dispatch outbound notifications synchronously inside the ingestion API request handler
+  with in-memory retry sleep loops (up to 3 attempts).'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by:
+- ADR-003
+baseline: false

@@ -1,0 +1,26 @@
+id: BR-4
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md
+  anchor: BR-4
+parents:
+- id: FR-3
+  role: 前提
+  hash: 2YXu0-00re8H4ITIFAMLwtNmgcrUbxsWnKJsVdalcbA=
+- id: ADR-004
+  role: 前提
+  hash: dmbgb2ieRDL-UDF-TQGDU-y9kX9_bEmeO8cS5gHPfeA=
+text: 'Quiet-Hours Suppression Rule
+
+  Derived from FR-3 and ADR-004.
+
+
+  When a tenant''s local time falls inside their configured quiet-hours window, defer
+  non-critical notifications until the window closes while dispatching `severity=critical`
+  alerts immediately.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

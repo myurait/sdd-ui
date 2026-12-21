@@ -1,0 +1,30 @@
+id: ADR-003
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
+  anchor: ADR-003
+parents:
+- id: FR-2
+  role: 前提
+  hash: RRvbK_YyNvrWl4CrGrJYsfQgpeE70gSpDxau8OTrw14=
+- id: NFR-1
+  role: 前提
+  hash: dEhUD3qviR6BVNQQBPdex6wJWvsIwU6VOkPsOmJpmDc=
+text: 'Asynchronous Queue-Backed Worker Pool
+
+  Implements FR-2 and NFR-1. Supersedes ADR-002.
+
+
+  Decouple event ingestion from outbound delivery using a durable work queue and stateless
+  worker pool:
+
+  - Ingestion API enqueues events in < 20ms and returns `202 Accepted`.
+
+  - Workers pull batches, enforce idempotency keys, and route exhausted jobs to the
+  DLQ.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

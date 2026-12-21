@@ -1,0 +1,25 @@
+{
+  "default": "sdd-ui-aidlc",
+  "projects": [
+    {
+      "id": "sdd-ui-aidlc",
+      "name": "AI-DLC (Dogfooding) — SDD-UI"
+    },
+    {
+      "id": "aidlc-walkthrough",
+      "name": "AI-DLC (Invalidation & Approval Demo)"
+    },
+    {
+      "id": "aws-aidlc-sample",
+      "name": "AI-DLC (AWS Official MIT-0) — sample-auto-map-tagger"
+    },
+    {
+      "id": "aws-kiro-sample",
+      "name": "Kiro (AWS Official MIT-0) — eks-multi-cluster-gitops"
+    },
+    {
+      "id": "speckit-sample",
+      "name": "GitHub Spec Kit (Task DAG Demo)"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+id: FR-005
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: FR-005
+parents:
+- id: US-2
+  role: 前提
+  hash: lYBXxRNd0WFtsrJLN_1LqzgcPzdcZIBWdCMGYrz6RdM=
+text: System MUST retry transient HTTP 429/5xx failures up to 5 times with jittered
+  exponential backoff. (US-2)
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

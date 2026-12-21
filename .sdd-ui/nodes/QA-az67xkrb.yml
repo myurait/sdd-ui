@@ -1,0 +1,30 @@
+id: QA-az67xkrb
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/application-design-questions.md
+  anchor: Q1
+parents:
+- id: FR-4
+  role: 前提
+  hash: 4kENTmGGjW4XCr1-AazFUmIGKxgPTMaDDScQzE-Qkiw=
+text: '【論点】: How should active nodes with pending AI proposals appear in the DAG?
+
+  Context: Related to ADR-003 and FR-4. An already-approved specification may receive
+  a suggested parent rebind or refinement proposal.
+
+  A. Automatically downgrade the node status from `active` to `proposed` until reviewed.
+
+  B. Keep the node status as `active` and overlay a distinct action-specific proposal
+  pill (`Replace`, `Rebind`, `Revalidate`, `Discard`) in both the card and detail
+  drawer.
+
+
+  【決定・回答】
+
+  B'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/application-design-questions.md#Q1
+replaced_by: []
+baseline: false

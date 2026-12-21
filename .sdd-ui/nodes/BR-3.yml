@@ -1,0 +1,31 @@
+id: BR-3
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
+  anchor: BR-3
+parents:
+- id: FR-3
+  role: 前提
+  hash: mZSgeNVf_o04ayx4GDB0YGsNOCd_jRhxS6fH8fo0n8k=
+- id: ADR-002
+  role: 前提
+  hash: dv9U_eyD8GxyuslQPCAU7HZ1nrhvC5lJ2j8zzi_Ijyo=
+- id: ADR-003
+  role: 前提
+  hash: RUN8ZPPiaOLXx81qq1LWEDQL8Cicm64dHwq3vdvWAlQ=
+text: 'Strict Semantic Audit Prior to Revalidation
+
+  Derived from FR-3, ADR-002, and ADR-003.
+
+
+  Before proposing `revalidate` on an invalidated child node, an agent or reviewer
+  must audit the full upstream premise diff against the complete text of the child
+  node (title, lead paragraph, constraints, and terminology). If even a single newly
+  introduced rule is missing or an obsolete assumption remains, a `replace` proposal
+  with concrete `--suggested-text` must be proposed instead of `revalidate`.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

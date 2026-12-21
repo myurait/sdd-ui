@@ -1,0 +1,8 @@
+schema: 3
+tool_version: 0.1.0
+baseline_commit: null
+documents:
+- path: specs/001-webhook-dispatcher/spec.md
+- path: specs/001-webhook-dispatcher/research.md
+- path: specs/001-webhook-dispatcher/data-model.md
+- path: specs/001-webhook-dispatcher/tasks.md

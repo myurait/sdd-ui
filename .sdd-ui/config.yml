@@ -1,0 +1,6 @@
+schema: 3
+tool_version: 0.1.0
+documents:
+- path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
+- path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
+- path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md

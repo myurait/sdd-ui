@@ -1,0 +1,20 @@
+id: SC-003
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: SC-003
+parents:
+- id: FR-002
+  role: 前提
+  hash: 3soJvv_9OAZpDl3KqcMTwcJQpiLSnAaEBH8-MOc62Ro=
+- id: FR-003
+  role: 前提
+  hash: wadP2Yb6CEmqWvHTIADGZO_4tbZh2W9UjXBiwzLSNl4=
+text: Zero signature verification failures during 24-hour dual-secret rotation windows.
+  (FR-002, FR-003)
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

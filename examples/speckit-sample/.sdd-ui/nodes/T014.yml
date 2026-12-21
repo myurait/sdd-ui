@@ -1,0 +1,20 @@
+id: T014
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T014
+parents:
+- id: US-3
+  role: 前提
+  hash: OwTZz69mxAyq8uqP3QabZttKHRwtfaYVYXMkBzU7zM0=
+- id: T012
+  role: 前提
+  hash: MAsB0lP6mfW_a1pvQs2CpgYss15ZyXU61kl3WR133gg=
+text: '[US3] Add load benchmark verifying 1,000-event replay enqueue latency under
+  1 second (depends on T012)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

@@ -1,0 +1,44 @@
+name: Deploy Demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "demo/**"
+      - "src/sdd_ui/ui_assets/canvas.html"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh index.html from latest canvas.html
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("src/sdd_ui/ui_assets/canvas.html").read_text(encoding="utf-8")
+          Path("demo/index.html").write_text(
+              html.replace("<script>", "<script>window.SDD_UI_DEMO = true;</script>\n<script>", 1),
+              encoding="utf-8",
+          )
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+      - id: deployment
+        uses: actions/deploy-pages@v4

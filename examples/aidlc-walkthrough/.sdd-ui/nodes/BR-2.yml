@@ -1,0 +1,26 @@
+id: BR-2
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md
+  anchor: BR-2
+parents:
+- id: ADR-001
+  role: 前提
+  hash: X3ixWs4khBtmdhkg8LBTC6nfYGmA5I28kuF0se4cS8I=
+- id: NFR-1
+  role: 前提
+  hash: dEhUD3qviR6BVNQQBPdex6wJWvsIwU6VOkPsOmJpmDc=
+text: 'Channel Request Timeout Policy
+
+  Derived from ADR-001 and NFR-1.
+
+
+  Every outbound channel adapter call enforces a strict 3-second connect/read timeout
+  so slow third-party endpoints cannot exhaust worker slots or violate the 5-second
+  P95 latency budget.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

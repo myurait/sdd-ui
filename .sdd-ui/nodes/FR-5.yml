@@ -1,0 +1,28 @@
+id: FR-5
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
+  anchor: FR-5
+parents:
+- id: QA-atc9ql1a
+  role: 前提
+  hash: B6X69jAdAIt1_a6rP0hePj-P6-F9RuNSAz_-0kqCPBU=
+text: 'Multi-SDD Format Adapters and Hybrid Adoption
+
+  SDD-UI prioritizes AI-DLC artifacts as its primary workflow while natively supporting
+  Kiro / cc-sdd and GitHub Spec Kit repositories with zero modification to upstream
+  files.
+
+
+  - Deterministic adoption (`sdd-ui adopt`) proposes parent links only from explicit
+  ID hierarchies, cross-stage explicit references, and explicit task dependency clauses
+  (`depends on`).
+
+  - Ambiguous downstream links remain unlinked for semantic agent proposals (`sdd-ui
+  propose --action rebind`) rather than guessing via noisy keyword overlap.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

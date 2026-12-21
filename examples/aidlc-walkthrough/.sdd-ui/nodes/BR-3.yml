@@ -1,0 +1,23 @@
+id: BR-3
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md
+  anchor: BR-3
+parents:
+- id: ADR-002
+  role: 前提
+  hash: QaicSRJL5-RWfpd5A-mCIPaPjYfD7ogrbLvQ-1XkHKU=
+text: 'Exponential Backoff and DLQ Routing
+
+  Derived from ADR-002.
+
+
+  Retry transient 5xx and network timeout errors using exponential backoff (`1s →
+  4s → 16s → 64s`) with ±20% jitter. After 5 failed attempts, move the event payload
+  and last error metadata into the Dead-Letter Queue.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

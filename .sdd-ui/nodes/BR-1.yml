@@ -1,0 +1,33 @@
+id: BR-1
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
+  anchor: BR-1
+parents:
+- id: FR-1
+  role: 前提
+  hash: LRwhLLwBHzQ0Iw5DkgRaEUxXXMRfMcl65v8dPTYr8oQ=
+- id: ADR-001
+  role: 前提
+  hash: P6ouH7kDK58nBfkJidHYwH3tFXqNlhwxtDU5g1eR8lQ=
+text: 'Single-Decision and Standalone Specification Granularity
+
+  Derived from FR-1 and ADR-001.
+
+
+  Every tracked node must represent one standalone decision or specification that
+  makes sense when read independently:
+
+  - Body-less container headings (section labels with no normative text) are never
+  emitted as standalone nodes; instead they contextualize their child items.
+
+  - Answered Q&A pairs are consolidated into a single `QA-*` node containing both
+  the question options and the recorded decision.
+
+  - Batch-approving multiple unrelated decisions as one opaque card is prohibited.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

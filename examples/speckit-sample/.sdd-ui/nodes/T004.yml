@@ -1,0 +1,20 @@
+id: T004
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T004
+parents:
+- id: US-1
+  role: 前提
+  hash: knRmPQPZY_73fPDWv1skplyOB3u81FhGOj2nFIvgYLs=
+- id: T001
+  role: 前提
+  hash: mw5mA_Mz_iaxAcdFoogW4tV6opdYK6i2GXiwOLmsxFI=
+text: '[US1] Implement dual-secret rotation manager with 24-hour overlap window (depends
+  on T001)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

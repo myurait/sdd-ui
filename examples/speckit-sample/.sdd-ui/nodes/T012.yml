@@ -1,0 +1,23 @@
+id: T012
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T012
+parents:
+- id: US-3
+  role: 前提
+  hash: OwTZz69mxAyq8uqP3QabZttKHRwtfaYVYXMkBzU7zM0=
+- id: T009
+  role: 前提
+  hash: -XlJd2FHxLSm8vkNEyfD-hsELdQzPDvtDeRMB3jeHXw=
+- id: T011
+  role: 前提
+  hash: h-BTa-tSyYsn4JgloN0T2PohfktHsoUCMzTWdE-BMO0=
+text: '[US3] Implement idempotent batch replay API for failed and `deferred_circuit_open`
+  events (depends on T009, T011)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

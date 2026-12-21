@@ -1,0 +1,20 @@
+id: T005
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/tasks.md
+  anchor: T005
+parents:
+- id: US-2
+  role: 前提
+  hash: lYBXxRNd0WFtsrJLN_1LqzgcPzdcZIBWdCMGYrz6RdM=
+- id: T004
+  role: 前提
+  hash: CRPGl1aYj-505pZofgOFonlmSjLSeFFEGo44uH6Zkck=
+text: '[US2] Implement `HMAC-SHA256` payload signer emitting primary and secondary
+  signatures (depends on T004)'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

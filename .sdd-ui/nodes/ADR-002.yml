@@ -1,0 +1,35 @@
+id: ADR-002
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
+  anchor: ADR-002
+parents:
+- id: FR-2
+  role: 前提
+  hash: b0Pl94TPbqtvxYqZulmu_uN22vHmfYmow7cDFSfZtkg=
+- id: FR-3
+  role: 前提
+  hash: mZSgeNVf_o04ayx4GDB0YGsNOCd_jRhxS6fH8fo0n8k=
+text: 'Dynamic SHA-256 Parent Fingerprint Invalidation
+
+  Implements FR-2, FR-3, and Q2.
+
+
+  When a node is approved, `.sdd-ui/nodes/<UID>.yml` records the `SHA-256` hash of
+  each parent''s canonical text under `parent_hashes`. On every read (`status`, `check`,
+  `ui`), SDD-UI recomputes invalidation dynamically:
+
+  - Direct invalidation: any parent''s current hash differs from `parent_hashes[parent]`
+  or the parent is `discarded`.
+
+  - Cascaded invalidation: any ancestor is directly or transitively invalidated.
+
+
+  This guarantees zero stale cache bugs and preserves clean stable IDs in source documents
+  across arbitrary revisions.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

@@ -1,0 +1,27 @@
+id: FR-4
+kind: spec
+origin: 補完
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
+  anchor: FR-4
+parents: []
+text: 'Interactive DAG Canvas and Approval UI
+
+  SDD-UI provides a local interactive web UI that visualizes specifications as a left-to-right
+  stage DAG and lets humans inspect diffs, audit invalidation reasons, and commit
+  approval decisions in batches.
+
+
+  - Stage columns group artifacts by SDD/AI-DLC lifecycle stage and split dense stages
+  into readable sub-columns.
+
+  - Reviewers can inspect side-by-side / preview diffs of both upstream premise changes
+  and proposed child revisions before committing.
+
+  - Multiple repositories or intents can be switched in a single UI session via URL
+  query state (`?project=<id>#<UID>`).'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

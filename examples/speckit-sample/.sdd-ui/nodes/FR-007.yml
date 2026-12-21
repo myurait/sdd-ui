@@ -1,0 +1,17 @@
+id: FR-007
+kind: spec
+origin: 整理
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: FR-007
+parents:
+- id: US-3
+  role: 前提
+  hash: OwTZz69mxAyq8uqP3QabZttKHRwtfaYVYXMkBzU7zM0=
+text: System MUST expose an idempotent replay API for failed deliveries within the
+  30-day retention window. (US-3)
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

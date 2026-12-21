@@ -1,0 +1,16 @@
+{
+  "name": "sdd-ui",
+  "version": "0.3.0",
+  "description": "AI-DLC の仕様・仮説・質問回答の因果グラフと失効を sdd-ui で管理する",
+  "author": { "name": "sdd-ui" },
+  "dependencies": ["core"],
+  "aidlc": {
+    "rulesLevel": "team",
+    "contributes": {
+      "sensors": "sensors/",
+      "tools": "tools/",
+      "overlays": "contributions/",
+      "memory": "memory/"
+    }
+  }
+}

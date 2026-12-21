@@ -1,0 +1,31 @@
+id: BR-4
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
+  anchor: BR-4
+parents:
+- id: FR-4
+  role: 前提
+  hash: 4kENTmGGjW4XCr1-AazFUmIGKxgPTMaDDScQzE-Qkiw=
+- id: ADR-003
+  role: 前提
+  hash: RUN8ZPPiaOLXx81qq1LWEDQL8Cicm64dHwq3vdvWAlQ=
+- id: NFR-2
+  role: 前提
+  hash: y2rp0iA5lZk5tj1FatNAuKkZJ8ICrGXVSR4ObsIBsqE=
+text: 'Approval-UI-First Change Governance
+
+  Derived from FR-4, ADR-003, and NFR-2.
+
+
+  AI agents must never silently edit source Markdown and force-revalidate invalidated
+  nodes to present a fait accompli. Instead, agents submit concrete proposals (`sdd-ui
+  propose <UID> --action <...> --suggested-text "..."`), share the direct node URL
+  (`?project=<id>#<UID>`), and apply source updates plus `sdd-ui sync` and `sdd-ui
+  check --strict` only after human confirmation in the Approval UI.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

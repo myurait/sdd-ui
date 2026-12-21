@@ -1,0 +1,28 @@
+id: ADR-001
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
+  anchor: ADR-001
+parents:
+- id: FR-1
+  role: 前提
+  hash: DOkr_o_fjeSKMJZCYV6xyNH-MBH2viTL9hweOKlQIZI=
+text: 'Pluggable Channel Adapter Interface
+
+  Implements FR-1.
+
+
+  Define a minimal `ChannelAdapter` protocol implemented for Email (`SMTPAdapter`)
+  and Webhook (`HTTPWebhookAdapter`):
+
+  - `send(event, destination) -> DeliveryResult`
+
+  - Adapters validate destination syntax before network dispatch.
+
+  - Global concurrency limit is shared across all tenants.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

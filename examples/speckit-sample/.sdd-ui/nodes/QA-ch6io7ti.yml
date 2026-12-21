@@ -1,0 +1,26 @@
+id: QA-ch6io7ti
+kind: answer
+origin: 一次回答
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: CL-1
+parents:
+- id: FR-004b
+  role: 前提
+  hash: zJF-OY-kXgQzqge3ajmGCKofiYmAeHGKlXyXGau2Tyo=
+- id: FR-007
+  role: 前提
+  hash: qSzaT7cWGatmSx6yi1XFkNxUq4DqAIQONl6vFicPINc=
+text: '【論点】Should circuit-broken endpoints (FR-004b) discard incoming events or queue
+  them for replay?
+
+
+  【決定・回答】
+
+  Queue events as `deferred_circuit_open` so developers can replay them via FR-007
+  once the endpoint recovers.'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: specs/001-webhook-dispatcher/spec.md#CL-1
+replaced_by: []
+baseline: false

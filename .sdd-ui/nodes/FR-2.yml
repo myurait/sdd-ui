@@ -1,0 +1,29 @@
+id: FR-2
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
+  anchor: FR-2
+parents:
+- id: QA-nybnuun4
+  role: 前提
+  hash: 016ioui8jp6A6jamCJWtACLUiyX7Xl0cbCxhlRn_Grs=
+text: 'Four-State Lifecycle with Orthogonal Proposal Layer
+
+  Every specification node tracks an explicit approval status (`proposed`, `active`,
+  `invalidated`, `discarded`) independently from whether an AI proposal (`approve`,
+  `rebind`, `replace`, `revalidate`, `discard`) is pending review.
+
+
+  - `proposed` nodes always require human approval before entering the active baseline.
+
+  - `active` nodes remain valid even while an optional AI improvement proposal (such
+  as `rebind` or `replace`) awaits human confirmation.
+
+  - `invalidated` nodes represent previously approved specs whose upstream premises
+  changed or were discarded.'
+recorded_at: '2026-12-21T02:49:18Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

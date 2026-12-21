@@ -1,0 +1,20 @@
+id: FR-4
+kind: spec
+origin: 補完
+status: proposed
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
+  anchor: FR-4
+parents: []
+text: 'Notification Audit Log Export
+
+  Workspace administrators can export the last 90 days of delivery outcomes as signed
+  NDJSON archives for compliance audits.
+
+
+  - Export jobs run asynchronously and never share rate-limit budgets with live event
+  dispatch.'
+recorded_at: '2026-12-21T02:51:35Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

@@ -1,0 +1,16 @@
+id: NFR-1
+kind: spec
+origin: 補完
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
+  anchor: NFR-1
+parents: []
+text: 'End-to-End Delivery Latency
+
+  95% of normal-priority notifications must be dispatched to the downstream provider
+  within 5 seconds of event ingestion.'
+recorded_at: '2026-12-21T02:51:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false

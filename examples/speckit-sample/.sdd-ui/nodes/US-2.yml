@@ -1,0 +1,25 @@
+id: US-2
+kind: spec
+origin: 補完
+status: active
+location:
+  path: specs/001-webhook-dispatcher/spec.md
+  anchor: US-2
+parents: []
+text: 'Reliable Event Delivery with Retries (Priority: P1)
+
+  As a platform operator, I want outbound webhook events signed and delivered with
+  automatic exponential retries and circuit breaking.
+
+
+  **Acceptance Scenarios**:
+
+  1. Given an active endpoint, when a domain event is committed, then a signed JSON
+  payload is delivered within 3 seconds.
+
+  2. Given a 5xx response, when retries are remaining, then delivery is rescheduled
+  with exponential backoff.'
+recorded_at: '2026-12-21T02:53:33Z'
+verbatim_ref: ''
+replaced_by: []
+baseline: false
