@@ -468,6 +468,37 @@ def make_server(store, repo, host="127.0.0.1", port=8765, default_variant="a", e
     return ThreadingHTTPServer((host, port), Handler)
 
 
+def export_static_html(store, repo, out_path=None, *, open_browser=False):
+    """Export a self-contained single-file HTML view that works directly over file:// without a server."""
+    store_path = Path(store).resolve()
+    repo_path = Path(repo).resolve()
+    with open_provenance(store_path, repo_path) as prov:
+        state = build_ui_state(prov)
+
+    target = Path(out_path).resolve() if out_path else (store_path / ".view" / "index.html")
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    raw_json = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
+    safe_json = (
+        raw_json.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    canvas_html = (UI_ASSETS_DIR / "canvas.html").read_text(encoding="utf-8")
+    boot = f"<script>window.SDD_UI_EMBEDDED = {safe_json};</script>\n<script>"
+    if "<script>" not in canvas_html:
+        raise LedgerError("canvas.html のスクリプト挿入位置が見つかりません。")
+    target.write_text(canvas_html.replace("<script>", boot, 1), encoding="utf-8")
+    if open_browser:
+        try:
+            webbrowser.open(target.as_uri())
+        except Exception:
+            pass
+    return target
+
+
 def serve_ui(store, repo, *, host="127.0.0.1", port=8765, variant="a", open_browser=True, extra_projects=()):
     server = make_server(
         store,

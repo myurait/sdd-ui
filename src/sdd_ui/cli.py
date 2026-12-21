@@ -203,11 +203,16 @@ def build_parser():
             sub.add_argument("--json", action="store_true", help="JSON形式で出力する")
         _add_location(sub)
 
-    ui = commands.add_parser("ui", aliases=["open"], help="Start the local approval Web UI (127.0.0.1)")
+    ui = commands.add_parser("ui", help="Start the local interactive approval Web UI (127.0.0.1)")
     ui.add_argument("--add-repo", action="append", default=[], metavar="PATH", help="Additional repository paths to switch between in the UI (repeatable)")
     ui.add_argument("--port", type=int, default=8765, help="Port to listen on (default: 8765)")
     ui.add_argument("--no-open", action="store_true", help="Do not auto-open browser")
     _add_location(ui)
+
+    view = commands.add_parser("view", help="Generate a standalone single-file HTML view (no server)")
+    view.add_argument("-o", "--out", default=None, metavar="PATH", help="Output HTML path (default: .sdd-ui/.view/index.html)")
+    view.add_argument("--open", action="store_true", help="Open the generated HTML file in the default browser")
+    _add_location(view)
 
     hook = commands.add_parser("hook", help="AIツールフックから呼び出される")
     hook.add_argument("event", choices=sorted(EVENTS), metavar="イベント")
@@ -226,7 +231,7 @@ def run(args):
 
     store = find_store(args.store, os.environ)
     repo = Path(args.repo) if args.repo else None
-    if args.command in ("ui", "open"):
+    if args.command == "ui":
         extra_projects = []
         for extra in args.add_repo or ():
             extra_repo = Path(extra).resolve()
@@ -241,6 +246,16 @@ def run(args):
             open_browser=not args.no_open,
             extra_projects=extra_projects,
         )
+        return 0
+
+    if args.command == "view":
+        out_file = ui_server.export_static_html(
+            store,
+            repo or store.parent,
+            out_path=args.out,
+            open_browser=args.open,
+        )
+        print(f"HTML を出力しました: {out_file}")
         return 0
 
     with open_provenance(store, repo) as prov:

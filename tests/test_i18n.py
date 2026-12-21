@@ -109,3 +109,32 @@ def test_pages_demo_bundle_valid():
             assert any(n.get("proposal") for n in data["nodes"])
     assert "window.SDD_UI_DEMO = true;" in (demo_dir / "index.html").read_text(encoding="utf-8")
 
+
+def test_view_command_exports_single_file_html_and_escapes_script(init_repo, run_ledger):
+    run_ledger(init_repo, "answer", "--origin", "primary", "--text", "Handles </script> safely & <tags>", "--uid", "REQ-1")
+    out_custom = init_repo / "snapshot.html"
+    run_ledger(init_repo, "view", "-o", str(out_custom))
+    html = out_custom.read_text(encoding="utf-8")
+    assert "window.SDD_UI_EMBEDDED = " in html
+    assert "REQ-1" in html
+    # Raw </script> inside node text must be escaped so the embedded JSON script tag cannot break
+    m = re.search(r"<script>window\.SDD_UI_EMBEDDED = (.*?);</script>", html, re.S)
+    assert m, "Embedded payload script tag not found or broken"
+    assert "</script>" not in m.group(1)
+    payload = json.loads(m.group(1))
+    assert any(n["uid"] == "REQ-1" and "</script>" in n["text"] for n in payload["nodes"])
+
+    # Default output writes into .sdd-ui/.view/index.html
+    run_ledger(init_repo, "view")
+    assert (init_repo / ".sdd-ui" / ".view" / "index.html").is_file()
+
+
+def test_open_alias_removed(init_repo):
+    res = subprocess.run(
+        ["uv", "run", "sdd-ui", "open", "--no-open"],
+        cwd=init_repo,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode != 0
+

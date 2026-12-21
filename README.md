@@ -78,8 +78,11 @@ sdd-ui sdd sync .kiro/specs/my-feature
 # 3. Infer deterministic parent links as reviewable proposals
 sdd-ui adopt
 
-# 4. Open the local Approval UI (http://127.0.0.1:8765/)
+# 4. Open the interactive Approval UI (http://127.0.0.1:8765/)
 sdd-ui ui
+
+# Or export a standalone single-file HTML snapshot (no server required)
+sdd-ui view -o spec-dag.html
 ```
 
 ### Run on an AI-DLC Intent
@@ -112,7 +115,8 @@ sdd-ui eval
 | `sdd-ui sync` | Re-read registered Markdown documents and recompute invalidations |
 | `sdd-ui adopt` | Infer deterministic parent candidates as UI proposals |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | Create an AI proposal (`approve`, `revalidate`, `rebind`, `replace`, `discard`; also accepts JA/ZH labels) |
-| `sdd-ui ui [--port 8765] [--add-repo <path>]` | Start the local Approval Web UI (`127.0.0.1` only; alias: `sdd-ui open`) |
+| `sdd-ui ui [--port 8765] [--add-repo <path>]` | Start the interactive local Approval Web UI (`127.0.0.1` only) |
+| `sdd-ui view [-o <path>] [--open]` | Export a standalone single-file HTML view (`file://` ready, no server) |
 | `sdd-ui check [--strict] [--json]` | Inspect invalidations and pending proposals (exit 2 on `--strict` when blocked) |
 | `sdd-ui eval [--json]` | Output deterministic linkage, depth, self-containment, and blast-radius metrics |
 | `sdd-ui context` | Export active specifications and forbidden (invalidated/discarded) nodes for AI prompts |

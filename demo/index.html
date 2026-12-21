@@ -2476,7 +2476,8 @@ function applyHashFocus(recenter = true) {
   return true;
 }
 
-let isStaticDemo = Boolean(window.SDD_UI_DEMO);
+const EMBEDDED_STATE = window.SDD_UI_EMBEDDED || null;
+let isStaticDemo = Boolean(window.SDD_UI_DEMO || EMBEDDED_STATE);
 
 async function loadProjects() {
   if (!IS_SERVER) return;
@@ -2515,6 +2516,20 @@ async function loadProjects() {
 }
 
 async function loadState() {
+  if (EMBEDDED_STATE) {
+    const syncBtn = $("#syncBtn");
+    if (syncBtn) syncBtn.hidden = true;
+    loadError = "";
+    state = structuredClone(EMBEDDED_STATE);
+    selections = {}; previewMode = false;
+    rebuildIndex();
+    if (!applyHashFocus(false)) {
+      focus = null;
+      manualActionsOpen = false;
+    }
+    renderAll(true);
+    return;
+  }
   if (IS_SERVER) {
     try {
       await loadProjects();
