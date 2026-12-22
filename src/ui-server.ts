@@ -694,7 +694,10 @@ export function createUiServer(opts: CreateUiServerOptions): {
 
 export function browserOpenCommand(platform: NodeJS.Platform, targetUrl: string): [string, string[]] {
   if (platform === "darwin") return ["open", [targetUrl]];
-  if (platform === "win32") return ["rundll32.exe", ["url.dll,FileProtocolHandler", targetUrl]];
+  if (platform === "win32") {
+    const rundll32 = path.win32.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "rundll32.exe");
+    return [rundll32, ["url.dll,FileProtocolHandler", targetUrl]];
+  }
   return ["xdg-open", [targetUrl]];
 }
 

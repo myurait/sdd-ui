@@ -197,7 +197,9 @@ test("absolute paths through a symlinked directory resolve inside the repo", () 
 test("browser launch on Windows does not go through the cmd shell", () => {
   const url = "file:///C:/work/R&D/^x%20y/.sdd-ui/.view/index.html";
   const [cmd, args] = browserOpenCommand("win32", url);
-  assert.notEqual(cmd.toLowerCase().replace(/\.exe$/, ""), "cmd");
+  assert.notEqual(path.win32.basename(cmd).toLowerCase().replace(/\.exe$/, ""), "cmd");
+  assert.ok(path.win32.isAbsolute(cmd), `absolute path expected: ${cmd}`);
+  assert.match(cmd, /System32\\rundll32\.exe$/i);
   assert.equal(args[args.length - 1], url);
   assert.deepEqual(browserOpenCommand("darwin", url), ["open", [url]]);
   assert.deepEqual(browserOpenCommand("linux", url), ["xdg-open", [url]]);
