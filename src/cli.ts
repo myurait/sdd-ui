@@ -29,7 +29,7 @@ import {
 import { importSdd } from "./sdd.js";
 import { findStore, STORE_DIRNAME, targetStore } from "./store.js";
 import { syncDocuments } from "./sync.js";
-import { exportStaticHtml, serveUi } from "./ui-server.js";
+import { exportStaticHtml, normalizeAllowedHost, serveUi } from "./ui-server.js";
 import {
   buildTree,
   formatDocuments,
@@ -223,7 +223,7 @@ Commands:
   aidlc sync --record <dir>      Import and sync AI-DLC intent record
   aidlc check --record <dir> [--mode write|gate] [--scope ...] [--json]
                                  Sync and run AI-DLC sensor check
-  ui [--port 8765] [--no-open] [--add-repo <path>]
+  ui [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]
                                  Start local interactive approval Web UI (127.0.0.1)
   view [-o <path>] [--open]      Export standalone single-file HTML view (no server)
   hook <post-tool-use|stop>      Run AI harness hook`);
@@ -715,6 +715,7 @@ export async function runCli(argv: string[]): Promise<number> {
       const parsed = parseCommandArgs(rest, {
         ...LOCATION_OPTIONS,
         "add-repo": { kind: "multi-string" },
+        "allow-host": { kind: "multi-string" },
         port: { kind: "string" },
         "no-open": { kind: "boolean" },
       });
@@ -738,12 +739,14 @@ export async function runCli(argv: string[]): Promise<number> {
         }
         extraProjects.push([extraStore, extraRepo]);
       }
+      const allowedHosts = stringList(parsed.values, "allow-host").map(normalizeAllowedHost);
       await serveUi({
         store,
         repo,
         port,
         openBrowser: !boolFlag(parsed.values, "no-open"),
         extraProjects,
+        allowedHosts,
       });
       return 0;
     }

@@ -270,6 +270,15 @@ const AI_ACTION_MAP: Record<string, string> = {
   [ACTION_DISCARD]: "discard",
 };
 
+const UI_ACTIONS: ReadonlySet<string> = new Set([
+  "approve",
+  "revalidate",
+  "rebind",
+  "replace",
+  "discard",
+  "dismiss_proposal",
+]);
+
 export interface UiActionInput {
   uid: string;
   action: "approve" | "revalidate" | "rebind" | "replace" | "discard" | "dismiss_proposal";
@@ -296,6 +305,15 @@ export function applyUiActions(prov: Provenance, actions: unknown): AppliedUiAct
   if (!Array.isArray(actions) || actions.length === 0) {
     throw new SddUiError("確定する操作が空です");
   }
+  actions.forEach((item: unknown, index) => {
+    const entry = item && typeof item === "object" && !Array.isArray(item) ? (item as Record<string, unknown>) : null;
+    if (!entry || typeof entry.uid !== "string" || !entry.uid.trim()) {
+      throw new SddUiError(`操作 ${index + 1} に uid がありません`);
+    }
+    if (typeof entry.action !== "string" || !UI_ACTIONS.has(entry.action)) {
+      throw new SddUiError(`操作 ${index + 1}（${entry.uid}）の action が不正です: ${String(entry.action)}`);
+    }
+  });
   const typedActions = actions as UiActionInput[];
   const proposals = prov.loadProposals();
 
@@ -513,6 +531,17 @@ export interface CreateUiServerOptions {
   repo: string;
   host?: string;
   extraProjects?: Array<[store: string, repo: string]>;
+  allowedHosts?: readonly string[];
+}
+
+const ALLOWED_HOST_RE = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*|\[[0-9a-f:.]+\])(?::\d{1,5})?$/;
+
+export function normalizeAllowedHost(value: string): string {
+  const normalized = String(value).trim().toLowerCase();
+  if (!ALLOWED_HOST_RE.test(normalized)) {
+    throw new SddUiError(`--allow-host には <host> か <host>:<port> を指定してください: ${value}`);
+  }
+  return normalized;
 }
 
 /**
@@ -526,6 +555,7 @@ export function createUiServer(opts: CreateUiServerOptions): {
   if (host !== "127.0.0.1" && host !== "localhost") {
     throw new SddUiError("セキュリティのため、sdd-ui ui は 127.0.0.1（localhost）のみで起動できます");
   }
+  const extraAllowedHosts = (opts.allowedHosts ?? []).map(normalizeAllowedHost);
 
   const projects = new Map<string, { store: string; repo: string }>();
   const orderedProjects: Array<{ id: string; name: string; path: string }> = [];
@@ -572,7 +602,7 @@ export function createUiServer(opts: CreateUiServerOptions): {
   const allowedHosts = (): Set<string> => {
     const addr = server.address();
     const port = typeof addr === "object" && addr ? addr.port : 0;
-    return new Set([`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]);
+    return new Set([`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`, ...extraAllowedHosts]);
   };
 
   const handleRequest = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
@@ -764,12 +794,14 @@ export async function serveUi(opts: {
   port?: number;
   openBrowser?: boolean;
   extraProjects?: Array<[string, string]>;
+  allowedHosts?: readonly string[];
 }): Promise<void> {
   const { server, host } = createUiServer({
     store: opts.store,
     repo: opts.repo,
     host: opts.host ?? "127.0.0.1",
     extraProjects: opts.extraProjects ?? [],
+    allowedHosts: opts.allowedHosts ?? [],
   });
   const port = opts.port ?? 8765;
 

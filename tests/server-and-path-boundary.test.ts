@@ -7,7 +7,8 @@ import test from "node:test";
 import yaml from "yaml";
 
 import { normalizeDocumentPath } from "../src/config.js";
-import { browserOpenCommand, buildUiState } from "../src/ui-server.js";
+import { SddUiError } from "../src/errors.js";
+import { browserOpenCommand, buildUiState, createUiServer } from "../src/ui-server.js";
 import { openProvenance } from "../src/provenance.js";
 import { initTempRepo, runCli, withTempDir, withUiServer } from "./helpers.js";
 
@@ -203,4 +204,95 @@ test("browser launch on Windows does not go through the cmd shell", () => {
   assert.equal(args[args.length - 1], url);
   assert.deepEqual(browserOpenCommand("darwin", url), ["open", [url]]);
   assert.deepEqual(browserOpenCommand("linux", url), ["xdg-open", [url]]);
+});
+
+async function withAllowedHostServer<T>(
+  dir: string,
+  allowedHosts: string[],
+  fn: (baseUrl: string) => Promise<T>,
+): Promise<T> {
+  const { server, host } = createUiServer({ store: path.join(dir, ".sdd-ui"), repo: dir, host: "127.0.0.1", allowedHosts });
+  await new Promise<void>((resolve) => server.listen(0, host, () => resolve()));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === "object");
+  try {
+    return await fn(`http://${host}:${addr.port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+test("UI server accepts extra Host values given through allowedHosts (reverse proxy / Tailscale Serve)", async () => {
+  await withTempDir(async (dir) => {
+    setupProposedSpec(dir);
+    await withAllowedHostServer(dir, ["Devbox.Example.ts.net", "proxy.local:8443"], async (baseUrl) => {
+      const viaServe = await rawRequest(baseUrl, { path: "/api/state", headers: { Host: "devbox.example.ts.net" } });
+      assert.equal(viaServe.status, 200);
+      const viaProxy = await rawRequest(baseUrl, { path: "/", headers: { Host: "proxy.local:8443" } });
+      assert.equal(viaProxy.status, 200);
+      const otherPort = await rawRequest(baseUrl, { path: "/api/state", headers: { Host: "proxy.local:9999" } });
+      assert.equal(otherPort.status, 403);
+      const notListed = await rawRequest(baseUrl, { path: "/api/state", headers: { Host: "evil.example" } });
+      assert.equal(notListed.status, 403);
+
+      const approve = await rawRequest(baseUrl, {
+        method: "POST",
+        path: "/api/actions",
+        headers: { Host: "devbox.example.ts.net", Origin: "https://devbox.example.ts.net", "Content-Type": "application/json" },
+        body: JSON.stringify({ actions: [{ action: "approve", uid: "FR-1" }] }),
+      });
+      assert.equal(approve.status, 200);
+    });
+    const state = buildUiState(openProvenance(path.join(dir, ".sdd-ui"), dir));
+    assert.equal(state.nodes.find((n) => n.uid === "FR-1")?.status, "active");
+  });
+});
+
+test("UI server rejects malformed allowedHosts values and the CLI reports them", async () => {
+  await withTempDir((dir) => {
+    initTempRepo(dir);
+    for (const bad of ["https://devbox.example.ts.net", "devbox/path", "two words", ""]) {
+      assert.throws(
+        () => createUiServer({ store: path.join(dir, ".sdd-ui"), repo: dir, allowedHosts: [bad] }),
+        SddUiError,
+        `value ${JSON.stringify(bad)}`,
+      );
+    }
+    const res = runCli(dir, ["ui", "--no-open", "--port", "0", "--allow-host", "https://bad.example"], { check: false });
+    assert.equal(res.status, 1);
+    assert.ok(res.stderr.includes("--allow-host"), res.stderr);
+  });
+});
+
+test("UI actions with an unknown action or missing uid are rejected before anything is saved", async () => {
+  await withTempDir(async (dir) => {
+    setupProposedSpec(dir);
+    writeSpec(dir, "docs/second.md", ["### [FR-2] 二つ目", "本文", ""]);
+    runCli(dir, ["doc", "add", "docs/second.md"]);
+    runCli(dir, ["sync"]);
+    await withUiServer(path.join(dir, ".sdd-ui"), dir, async (baseUrl) => {
+      const host = new URL(baseUrl).host;
+      const post = (actions: unknown) =>
+        rawRequest(baseUrl, {
+          method: "POST",
+          path: "/api/actions",
+          headers: { Host: host, Origin: `http://${host}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ actions }),
+        });
+      for (const actions of [
+        [{ action: "aprove", uid: "FR-1" }],
+        [{ action: "approve" }],
+        [{ action: "approve", uid: "" }],
+        ["approve"],
+        [{ action: "approve", uid: "FR-2" }, { action: "aprove", uid: "FR-1" }],
+      ]) {
+        const res = await post(actions);
+        assert.equal(res.status, 400, JSON.stringify(actions));
+      }
+    });
+    const state = buildUiState(openProvenance(path.join(dir, ".sdd-ui"), dir));
+    for (const uid of ["FR-1", "FR-2"]) {
+      assert.equal(state.nodes.find((n) => n.uid === uid)?.status, "proposed", uid);
+    }
+  });
 });
