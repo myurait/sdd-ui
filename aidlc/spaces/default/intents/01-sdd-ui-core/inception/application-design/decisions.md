@@ -38,4 +38,4 @@ SDD-UI provides dedicated read-only sync adapters:
 ### ADR-005: Self-Contained Single-File Canvas UI and Static Demo Export
 Implements FR-4, FR-6, NFR-1, and Q4.
 
-The Approval UI is delivered as a single self-contained HTML file (`canvas.html`) served over a loopback-only Python HTTP server (`127.0.0.1`). The exact same HTML file powers both live local sessions and static read-only/in-browser-simulation bundles exported for GitHub Pages (`scripts/build_pages_demo.py`), ensuring zero visual divergence between documentation demos and local usage.
+The Approval UI is delivered as a single self-contained HTML file (`canvas.html`) served over a loopback-only Node.js HTTP server (`node:http`, `127.0.0.1`). The exact same HTML file powers both live local sessions and static read-only/in-browser-simulation bundles exported for GitHub Pages (`scripts/build-pages-demo.mjs`), ensuring zero visual divergence between documentation demos and local usage.

@@ -1,7 +1,7 @@
 id: ADR-005
 kind: spec
 origin: 整理
-status: active
+status: discarded
 location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
   anchor: ADR-005
@@ -25,5 +25,6 @@ text: |-
   The Approval UI is delivered as a single self-contained HTML file (`canvas.html`) served over a loopback-only Python HTTP server (`127.0.0.1`). The exact same HTML file powers both live local sessions and static read-only/in-browser-simulation bundles exported for GitHub Pages (`scripts/build_pages_demo.py`), ensuring zero visual divergence between documentation demos and local usage.
 recorded_at: 2026-12-21T11:53:14Z
 verbatim_ref: ""
-replaced_by: []
+replaced_by:
+  - ADR-005@2
 baseline: false

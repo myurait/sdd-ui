@@ -9,9 +9,9 @@ parents:
   - id: FR-4
     role: 前提
     hash: r7agw198I5001gqpGR5migOQ0W8yvsA3H47BZIcsZP0
-  - id: ADR-005
+  - id: ADR-005@2
     role: 前提
-    hash: Bjve6wlSRI7uzBgzgL7UYF-VWalK_3_Ob8EX-sWXWzo
+    hash: 7j7oozevtcfYjXZaYrO8rwNAsLRaTODOWGAF9gw-QPg
   - id: QA-rudpk39q
     role: 前提
     hash: ENWtfCj8SI1tYnHl53VyJWOXYSJ4eKT-VW-EbZ4w1B4
