@@ -339,15 +339,70 @@ export function applyUiActions(prov: Provenance, actions: unknown): AppliedUiAct
     }
   }
 
+  // Topological sort for batch replaces (parent replaces before child replaces)
+  const replaceByUid = new Map(replaces.map((item) => [item.uid, item]));
+  const plannedUidToOld = new Map<string, string>();
+  const allNodesBeforeReplace = prov.nodes();
   for (const item of replaces) {
+    const planned =
+      item.new_uid ||
+      (item.new_items && item.new_items.length === 1 ? item.new_items[0].uid : null) ||
+      prov.nextGenerationUid(item.uid);
+    if (planned) {
+      plannedUidToOld.set(planned, item.uid);
+    }
+  }
+  const orderedReplaces: UiActionInput[] = [];
+  const visitedRep = new Set<string>();
+  const visitRep = (uid: string): void => {
+    if (visitedRep.has(uid) || !replaceByUid.has(uid)) return;
+    visitedRep.add(uid);
+    const item = replaceByUid.get(uid)!;
+    const explicitParents = [
+      ...(item.parents ?? []),
+      ...(item.new_items ?? []).flatMap((ni) => ni.parents ?? []),
+    ];
+    const existingParents = allNodesBeforeReplace.get(uid)?.parents.map((l) => l.id) ?? [];
+    for (const pid of [...explicitParents, ...existingParents]) {
+      const targetOld = replaceByUid.has(pid) ? pid : plannedUidToOld.get(pid);
+      if (targetOld && targetOld !== uid) {
+        visitRep(targetOld);
+      }
+    }
+    orderedReplaces.push(item);
+  };
+  for (const item of replaces) {
+    visitRep(item.uid);
+  }
+
+  const replacedMap = new Map<string, string>();
+  for (const item of orderedReplaces) {
+    const oldNode = prov.node(item.uid);
+    const rewriteParents = (ps?: readonly string[]): string[] => {
+      if (ps && ps.length > 0) {
+        return uniqueStrings(ps.map((pid) => replacedMap.get(pid) ?? pid));
+      }
+      // When inheriting parents from oldNode, remap any parent replaced earlier in the same batch
+      const inherited = oldNode.parents
+        .map((l) => replacedMap.get(l.id) ?? l.id)
+        .filter((pid) => {
+          const p = prov.nodes().get(pid);
+          return Boolean(p && p.status !== STATUS_DISCARDED);
+        });
+      return uniqueStrings(inherited);
+    };
+
     const newItems: ReplaceItemInput[] =
       item.new_items && item.new_items.length > 0
-        ? item.new_items
+        ? item.new_items.map((ni) => ({
+            ...ni,
+            parents: rewriteParents(ni.parents),
+          }))
         : [
             {
               uid: item.new_uid || null,
               text: item.text ?? "",
-              parents: item.parents ?? [],
+              parents: rewriteParents(item.parents),
             },
           ];
     const res = replace(prov, item.uid, newItems, {
@@ -356,6 +411,9 @@ export function applyUiActions(prov: Provenance, actions: unknown): AppliedUiAct
       actor: "human",
       writeMarkdown: item.write_markdown ?? true,
     });
+    if (res.created.length > 0) {
+      replacedMap.set(item.uid, res.created[0]);
+    }
     applied.push({ uid: item.uid, action: "replace", created: res.created });
   }
 
@@ -375,7 +433,7 @@ export function applyUiActions(prov: Provenance, actions: unknown): AppliedUiAct
     visitRb(item.uid);
   }
   for (const item of orderedRebinds) {
-    const newParents = item.parents ?? [];
+    const newParents = uniqueStrings((item.parents ?? []).map((pid) => replacedMap.get(pid) ?? pid));
     rebind(prov, item.uid, newParents, {
       reason: item.reason || "Web UI で親を付け替えて再有効化",
       ref: "sdd-ui",

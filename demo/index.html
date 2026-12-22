@@ -522,7 +522,7 @@ const I18N = {
     sec_successors: "Successor nodes · {n}", sec_discarded_by: "Discarded by · {n}",
     sec_basic_meta: "Basic Metadata", meta_origin_kind: "Origin / Kind", meta_status: "Stored Status", meta_current: "current", meta_doc: "Document", meta_recorded: "Recorded At",
     sec_parents: "Parents · {n}", no_parents: "No parents",
-    sec_prop_parents: "AI Suggested Parents · {n}", prop_tag: "Suggested",
+    sec_prop_parents: "AI Suggested Parents · {n}", prop_tag: "Suggested", planned_tag: "planned",
     sec_children: "Children · {n}",
     sec_journal: "History · {n}", no_journal: "No history entries",
     ai_ctx_summary: "AI Context (compiled active / forbidden spec list)",
@@ -651,7 +651,7 @@ const I18N = {
     sec_successors: "後継ノード · {n}件", sec_discarded_by: "破棄の根拠ノード · {n}件",
     sec_basic_meta: "基本メタデータ", meta_origin_kind: "出所 / 種別", meta_status: "永続状態", meta_current: "現在", meta_doc: "文書", meta_recorded: "記録時刻",
     sec_parents: "親ノード · {n}件", no_parents: "親なし",
-    sec_prop_parents: "AI提案の親候補 · {n}件", prop_tag: "提案",
+    sec_prop_parents: "AI提案の親候補 · {n}件", prop_tag: "提案", planned_tag: "予定",
     sec_children: "子ノード · {n}件",
     sec_journal: "履歴ログ · {n}件", no_journal: "履歴はありません",
     ai_ctx_summary: "AIコンテキスト（AIへ渡される仕様一覧）",
@@ -780,7 +780,7 @@ const I18N = {
     sec_successors: "后继节点 · {n}", sec_discarded_by: "废弃依据节点 · {n}",
     sec_basic_meta: "基础元数据", meta_origin_kind: "来源 / 类型", meta_status: "持久状态", meta_current: "当前", meta_doc: "文档", meta_recorded: "记录时间",
     sec_parents: "父节点 · {n}", no_parents: "无父节点",
-    sec_prop_parents: "AI 建议父节点 · {n}", prop_tag: "建议",
+    sec_prop_parents: "AI 建议父节点 · {n}", prop_tag: "建议", planned_tag: "预计",
     sec_children: "子节点 · {n}",
     sec_journal: "变更历史 · {n}", no_journal: "暂无历史记录",
     ai_ctx_summary: "AI 上下文（传递给 AI 的规范清单）",
@@ -990,6 +990,26 @@ function defaultReplaceUid(n) {
   let k = 2;
   while (U[`${base}@${k}`]) k++;
   return `${base}@${k}`;
+}
+
+function plannedReplacementsMap() {
+  const map = {};
+  for (const n of state.nodes) {
+    if (n.effective_status === "discarded") continue;
+    const sel = selections[n.uid];
+    if (sel?.action === "replace") {
+      const targetUid = (sel.new_uid || defaultReplaceUid(n)).trim();
+      if (targetUid && !U[targetUid]) {
+        map[targetUid] = { fromUid: n.uid, node: n, text: sel.text || n.proposal?.suggested_text || n.text };
+      }
+    } else if (n.proposal && AI_TO_ACT[n.proposal.action] === "replace") {
+      const targetUid = defaultReplaceUid(n);
+      if (targetUid && !U[targetUid]) {
+        map[targetUid] = { fromUid: n.uid, node: n, text: n.proposal.suggested_text || n.text };
+      }
+    }
+  }
+  return map;
 }
 
 // Compute projected node states & edges for 2-step Preview Mode
@@ -1982,7 +2002,14 @@ function renderDrawer() {
   const col = ST_COL[st] || "--active";
   const sel = selections[n.uid];
   const discardedP = n.parents.filter(p => U[p.uid]?.effective_status === "discarded");
+  const plannedRepls = plannedReplacementsMap();
   const activeCands = state.nodes.filter(x => x.uid !== n.uid && (x.effective_status === "active" || x.effective_status === "proposed"));
+  const rebindCands = [
+    ...Object.entries(plannedRepls)
+      .filter(([, info]) => info.fromUid !== n.uid)
+      .map(([uid, info]) => ({ uid, text: `[${t("planned_tag")}] ${info.text}` })),
+    ...activeCands.map(c => ({ uid: c.uid, text: c.text })),
+  ];
   const defaultRebind = defaultRebindTarget(n);
   const chosenRebind = sel?.action === "rebind" ? (sel.parents?.[0] || defaultRebind) : defaultRebind;
 
@@ -2009,7 +2036,12 @@ function renderDrawer() {
   if (n.proposal && rawSt !== "discarded") {
     const actKey = AI_TO_ACT[n.proposal.action] || "revalidate";
     const suggChips = n.proposal.suggested_parents?.length
-      ? `<span class="d-prop-chips">${n.proposal.suggested_parents.map(pid => `<button class="prop-jump" data-jump="${esc(pid)}" title="${esc(t("jump_to", { uid: pid }))}">→ ${esc(pid)}</button>`).join("")}</span>`
+      ? `<span class="d-prop-chips">${n.proposal.suggested_parents.map(pid => {
+          const pr = plannedRepls[pid];
+          const jumpUid = pr ? pr.fromUid : pid;
+          const lbl = pr ? `→ ${pid} (${t("planned_tag")})` : `→ ${pid}`;
+          return `<button class="prop-jump" data-jump="${esc(jumpUid)}" title="${esc(t("jump_to", { uid: jumpUid }))}">${esc(lbl)}</button>`;
+        }).join("")}</span>`
       : "";
     const optNote = rawSt === "active"
       ? `<span style="font-size:11px;color:var(--sub);margin-left:5px">${t("optional_tag")}</span>`
@@ -2053,8 +2085,8 @@ function renderDrawer() {
 
   const showManual = needsManualPanel || (rawSt === "invalidated" && !n.proposal);
 
-  const rebindPicker = ((rawSt === "invalidated" && (discardedP.length > 0 || sel?.action === "rebind")) || (rawSt === "proposed" && sel?.action === "rebind"))
-    ? `<div class="rebind-inline"><strong>${t("rebind_target_lbl")}</strong><select id="rebindSelect">${activeCands.map(c => `<option value="${esc(c.uid)}"${c.uid === chosenRebind ? " selected" : ""}>${esc(c.uid)} — ${esc(clip(c.text, 34))}</option>`).join("")}</select></div>`
+  const rebindPicker = ((rawSt === "invalidated" && (discardedP.length > 0 || sel?.action === "rebind")) || (rawSt === "proposed" && sel?.action === "rebind") || (rawSt === "active" && sel?.action === "rebind"))
+    ? `<div class="rebind-inline"><strong>${t("rebind_target_lbl")}</strong><select id="rebindSelect">${rebindCands.map(c => `<option value="${esc(c.uid)}"${c.uid === chosenRebind ? " selected" : ""}>${esc(c.uid)} — ${esc(clip(c.text, 34))}</option>`).join("")}</select></div>`
     : "";
 
   const discardByPicker = sel?.action === "discard"
@@ -2209,7 +2241,16 @@ function renderDrawer() {
       scrollContent += `<div class="sec-row" style="margin-top:16px"><p class="sec-lbl">${t("sec_suggested_parents", { n: sp.length })}</p></div>`;
       scrollContent += sp.map(pid => {
         const pn = U[pid];
-        if (!pn) return chipHtml(pid, t("prop_parent_tag"));
+        if (!pn) {
+          const pr = plannedRepls[pid];
+          if (pr) {
+            return `<div class="parent-preview-card" data-jump="${esc(pr.fromUid)}" style="border-left-color:var(--blue)">
+              <div class="parent-preview-head"><span class="cst" style="color:var(--blue);font-weight:700">${esc(t("planned_tag"))}</span><strong>${esc(pid)}</strong><span class="parent-preview-title">← ${esc(pr.fromUid)}</span></div>
+              <div class="parent-preview-body">${esc(clip(pr.text || "", 220))}</div>
+            </div>`;
+          }
+          return chipHtml(pid, t("prop_parent_tag"));
+        }
         const pcol = ST_COL[pn.effective_status] || "--active";
         return `<div class="parent-preview-card" data-jump="${esc(pid)}" style="border-left-color:var(${pcol})">
           <div class="parent-preview-head"><span class="cst" style="color:var(${pcol});font-weight:700">${stLabel(pn.effective_status)}</span><strong>${esc(pid)}</strong><span class="parent-preview-title">${esc(pn.title && pn.title !== pid ? pn.title : "")}</span></div>
@@ -2341,7 +2382,7 @@ function zoomAroundCenter(nextScale) {
 function startAiPreview() {
   let count = 0;
   for (const n of state.nodes) {
-    if ((n.effective_status === "invalidated" || n.effective_status === "proposed") && n.proposal) {
+    if (n.effective_status !== "discarded" && n.proposal) {
       const act = AI_TO_ACT[n.proposal.action];
       if (!act) continue;
       if (act === "rebind") {
@@ -2368,7 +2409,10 @@ function simulateLocally(actions) {
   rebuildIndex();
   state.overrides = state.overrides || [];
   const discardedNow = [];
-  for (const a of actions) {
+  const replacedMap = {};
+  const rank = { revalidate: 0, replace: 1, rebind: 2, approve: 3, discard: 4, dismiss_proposal: 5 };
+  const ordered = [...actions].sort((a, b) => (rank[a.action] ?? 9) - (rank[b.action] ?? 9));
+  for (const a of ordered) {
     const n = U[a.uid]; if (!n) continue;
     const aiAct = n.proposal ? AI_TO_ACT[n.proposal.action] : null;
     if (aiAct && aiAct !== a.action) {
@@ -2377,12 +2421,14 @@ function simulateLocally(actions) {
     }
     if (a.action === "approve" || a.action === "revalidate") { n.status = "active"; n.effective_status = "active"; n.mark = null; }
     else if (a.action === "rebind") {
-      n.parents = (a.parents || []).map(pid => ({ uid: pid, role: "前提" }));
+      n.parents = [...new Set((a.parents || []).map(pid => replacedMap[pid] || pid))].map(pid => ({ uid: pid, role: "前提" }));
       n.status = "active"; n.effective_status = "active"; n.mark = null;
     } else if (a.action === "replace") {
       const newUid = (a.new_uid || defaultReplaceUid(n)).trim();
       const newText = (a.text || n.text).trim();
-      const inheritedParents = (n.parents || []).filter(p => U[p.uid] && !["discarded", "invalidated"].includes(U[p.uid].effective_status)).map(p => ({ uid: p.uid, role: p.role || "前提" }));
+      const inheritedParents = [...new Set((n.parents || []).map(p => replacedMap[p.uid] || p.uid))]
+        .filter(pid => U[pid] && !["discarded", "invalidated"].includes(U[pid].effective_status))
+        .map(pid => ({ uid: pid, role: "前提" }));
       const newNode = {
         uid: newUid, kind: "spec", origin: n.origin || "整理", status: "active", effective_status: "active",
         text: newText, path: n.path, line: (n.line || 0) + 1, recorded_at: new Date().toISOString(),
@@ -2391,6 +2437,7 @@ function simulateLocally(actions) {
       };
       state.nodes.push(newNode);
       U[newUid] = newNode;
+      replacedMap[n.uid] = newUid;
       n.status = "discarded"; n.effective_status = "discarded"; n.mark = null;
       n.discard = { reason: a.reason || `${newUid} へ差し替え`, at: new Date().toISOString(), replaced_by: [newUid], replaced_text: newText };
       discardedNow.push(n.uid);
