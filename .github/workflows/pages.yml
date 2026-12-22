@@ -31,7 +31,7 @@ jobs:
           node-version: "22"
       - name: Refresh index.html from latest canvas.html
         run: |
-          node - <<'JS'
+          node --input-type=module - <<'JS'
           import { readFileSync, writeFileSync } from "node:fs";
           const html = readFileSync("src/ui_assets/canvas.html", "utf8");
           const idx = html.indexOf("<script>");

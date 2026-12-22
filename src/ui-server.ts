@@ -692,20 +692,15 @@ export function createUiServer(opts: CreateUiServerOptions): {
   return { server, host };
 }
 
+export function browserOpenCommand(platform: NodeJS.Platform, targetUrl: string): [string, string[]] {
+  if (platform === "darwin") return ["open", [targetUrl]];
+  if (platform === "win32") return ["rundll32.exe", ["url.dll,FileProtocolHandler", targetUrl]];
+  return ["xdg-open", [targetUrl]];
+}
+
 export function openInBrowser(targetUrl: string): void {
   try {
-    let cmd: string;
-    let args: string[];
-    if (process.platform === "darwin") {
-      cmd = "open";
-      args = [targetUrl];
-    } else if (process.platform === "win32") {
-      cmd = "cmd";
-      args = ["/c", "start", "", targetUrl];
-    } else {
-      cmd = "xdg-open";
-      args = [targetUrl];
-    }
+    const [cmd, args] = browserOpenCommand(process.platform, targetUrl);
     const child = spawn(cmd, args, { detached: true, stdio: "ignore" });
     child.on("error", () => {
       // Ignore failures in headless environments

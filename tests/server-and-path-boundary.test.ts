@@ -7,7 +7,7 @@ import test from "node:test";
 import yaml from "yaml";
 
 import { normalizeDocumentPath } from "../src/config.js";
-import { buildUiState } from "../src/ui-server.js";
+import { browserOpenCommand, buildUiState } from "../src/ui-server.js";
 import { openProvenance } from "../src/provenance.js";
 import { initTempRepo, runCli, withTempDir, withUiServer } from "./helpers.js";
 
@@ -192,4 +192,13 @@ test("absolute paths through a symlinked directory resolve inside the repo", () 
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+test("browser launch on Windows does not go through the cmd shell", () => {
+  const url = "file:///C:/work/R&D/^x%20y/.sdd-ui/.view/index.html";
+  const [cmd, args] = browserOpenCommand("win32", url);
+  assert.notEqual(cmd.toLowerCase().replace(/\.exe$/, ""), "cmd");
+  assert.equal(args[args.length - 1], url);
+  assert.deepEqual(browserOpenCommand("darwin", url), ["open", [url]]);
+  assert.deepEqual(browserOpenCommand("linux", url), ["xdg-open", [url]]);
 });

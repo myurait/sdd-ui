@@ -1,4 +1,4 @@
-// Self-contained single sensor worker shared by both ledger-write (advisory) and ledger-gate (blocking).
+// Self-contained single sensor worker shared by both sdd-ui-write (advisory) and sdd-ui-gate (blocking).
 import { spawnSync } from "node:child_process";
 
 const COMMAND_TIMEOUT_MS = 60_000;
