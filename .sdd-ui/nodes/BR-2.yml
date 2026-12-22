@@ -9,9 +9,9 @@ parents:
   - id: FR-5
     role: 前提
     hash: 22_P5hY-FwiebdtZjJxcguGF31OY2KVRwwa6uLp7Y7A
-  - id: ADR-004
+  - id: ADR-004@2
     role: 前提
-    hash: 5iu2dKesrSHaQZumb8QDSNnYSs-u1gTZ4M8cfQZPC6c
+    hash: -qsBWjZO2t2Hmbvmb3FfnBJav3H3iKVqhpGHm2oktsk
 text: |-
   Operational Meta-Question Exclusion
   Derived from FR-5 and ADR-004.

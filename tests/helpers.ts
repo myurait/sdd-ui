@@ -40,8 +40,9 @@ export function runCli(
   opts: { check?: boolean; env?: Record<string, string | undefined> } = {},
 ): CliResult {
   const check = opts.check ?? true;
-  const env = { ...process.env, ...(opts.env ?? {}) };
+  const env: Record<string, string | undefined> = { ...process.env };
   delete env.SDD_UI_STORE;
+  Object.assign(env, opts.env ?? {});
   const res: SpawnSyncReturns<string> = spawnSync(process.execPath, [CLI_DIST, ...args], {
     cwd,
     env,

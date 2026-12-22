@@ -198,3 +198,69 @@ test("--help shows 2-tier grouped Daily and Agent commands", async () => {
     assert.ok(res.stdout.includes("view [dir]"));
   });
 });
+
+test("view <dir> prints a 1-line note when .sdd-ui/ already exists", async () => {
+  await withTempDir((dir) => {
+    initTempRepo(dir);
+    const skDir = setupSpecKitFeature(dir, "001-demo");
+    runCli(dir, ["sync", skDir]);
+    runCli(dir, ["approve", "US-1", "FR-001"]);
+
+    const outDirView = path.join(dir, "dir-preview.html");
+    const res = runCli(dir, ["view", "specs/001-demo", "--no-open", "-o", outDirView]);
+    assert.ok(
+      res.stderr.includes("does not reflect recorded approvals") &&
+        res.stderr.includes("sdd-ui view"),
+      res.stderr,
+    );
+  });
+});
+
+test("sync reports missing path and repo-relative hint instead of doc-add error", async () => {
+  await withTempDir((dir) => {
+    initTempRepo(dir);
+    setupSpecKitFeature(dir, "001-demo");
+
+    const typo = runCli(dir, ["sync", "specs/001-dmeo"], { check: false });
+    assert.equal(typo.status, 1);
+    assert.ok(typo.stderr.includes("Path not found: specs/001-dmeo"), typo.stderr);
+    assert.ok(typo.stderr.includes("repository root"), typo.stderr);
+    assert.ok(!typo.stderr.includes("doc add"), typo.stderr);
+
+    const fromSub = runCli(path.join(dir, "specs"), ["sync", "001-demo"], { check: false });
+    assert.equal(fromSub.status, 1);
+    assert.ok(fromSub.stderr.includes("Path not found: 001-demo"), fromSub.stderr);
+    assert.ok(fromSub.stderr.includes("repository root"), fromSub.stderr);
+  });
+});
+
+test("view . inside a spec directory and viewing a directory outside cwd both succeed", async () => {
+  await withTempDir((dir) => {
+    const skDir = setupSpecKitFeature(dir, "001-one");
+    const outDot = path.join(dir, "dot.html");
+    runCli(skDir, ["view", ".", "--no-open", "-o", outDot]);
+    const dotState = extractEmbeddedState(outDot);
+    const dotUids = new Set(dotState.nodes.map((n) => n.uid));
+    assert.ok(dotUids.has("US-1"));
+    assert.ok(dotUids.has("FR-001"));
+    assert.ok(dotUids.has("T001"));
+    assert.ok(!existsSync(path.join(skDir, ".sdd-ui")));
+
+    const otherCwd = path.join(dir, "other");
+    mkdirSync(otherCwd, { recursive: true });
+    const outOutside = path.join(dir, "outside.html");
+    runCli(otherCwd, ["view", skDir, "--no-open", "-o", outOutside]);
+    const outsideState = extractEmbeddedState(outOutside);
+    assert.ok(outsideState.nodes.some((n) => n.uid === "FR-001"));
+  });
+});
+
+test("no-arg sdd-ui fails when SDD_UI_STORE points to a nonexistent directory", async () => {
+  await withTempDir((dir) => {
+    setupSpecKitFeature(dir, "001-demo");
+    const badStore = path.join(dir, "missing-store");
+    const res = runCli(dir, [], { check: false, env: { SDD_UI_STORE: badStore } });
+    assert.equal(res.status, 1);
+    assert.ok(res.stderr.includes("SDD_UI_STORE"), res.stderr);
+  });
+});

@@ -5,6 +5,7 @@ import { createInterface } from "node:readline/promises";
 
 import { adoptUnparented } from "./adopt.js";
 import { importRecord } from "./aidlc.js";
+import { isInsideRealPath } from "./config.js";
 import { SddUiError } from "./errors.js";
 import { initStore } from "./init-store.js";
 import { openProvenance, type Provenance } from "./provenance.js";
@@ -266,24 +267,27 @@ export async function exportZeroConfigHtml(
 ): Promise<{ outFile: string; target: DiscoveredTarget }> {
   const repoPath = path.resolve(repo);
   const target = await resolveZeroConfigTarget(repoPath, opts);
+  const effectiveRepo = isInsideRealPath(target.dir, repoPath)
+    ? repoPath
+    : path.dirname(target.dir);
 
   const tmpRoot = mkdtempSync(path.join(os.tmpdir(), "sdd-ui-view-"));
   const tmpStore = path.join(tmpRoot, STORE_DIRNAME);
   try {
-    initStore(tmpStore, repoPath);
-    const prov = openProvenance(tmpStore, repoPath);
+    initStore(tmpStore, effectiveRepo);
+    const prov = openProvenance(tmpStore, effectiveRepo);
     syncDirectory(prov, target.dir, target.format);
     adoptUnparented(prov);
 
     const safeName =
-      (path.basename(target.dir) || path.basename(repoPath) || "spec")
+      (path.basename(target.dir) || path.basename(effectiveRepo) || "spec")
         .replace(/[^A-Za-z0-9._-]+/g, "-")
         .replace(/^-+|-+$/g, "") || "spec";
     const targetOut = opts.outPath
       ? path.resolve(opts.outPath)
       : path.join(os.tmpdir(), `sdd-ui-${safeName}.html`);
 
-    const outFile = exportStaticHtml(tmpStore, repoPath, {
+    const outFile = exportStaticHtml(tmpStore, effectiveRepo, {
       outPath: targetOut,
       openBrowser: opts.openBrowser ?? true,
     });

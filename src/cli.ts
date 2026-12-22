@@ -272,6 +272,18 @@ function runWithProvenance(command: string, rest: string[], prov: Provenance): n
           return 0;
         }
       }
+      const registered = new Set(prov.config().documents.map((e) => e.path));
+      for (const rawTarget of parsed.positionals) {
+        const candidate = path.resolve(prov.repo, rawTarget);
+        if (!existsSync(candidate)) {
+          const norm = rawTarget.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+          if (!registered.has(norm)) {
+            throw new SddUiError(
+              `Path not found: ${rawTarget}. Specify a path relative to the repository root (${prov.repo}).`,
+            );
+          }
+        }
+      }
       if (fmt) {
         throw new SddUiError(
           "--format can only be used with a directory path: sdd-ui sync <dir> --format aidlc|kiro|speckit",
@@ -660,6 +672,20 @@ function extractStoreAndRepo(argv: string[]): { store?: string; repo?: string } 
   return { store, repo };
 }
 
+function resolveOptionalStore(
+  explicitStore?: string,
+  cwd: string = process.cwd(),
+): string | null {
+  if (explicitStore || process.env[STORE_ENV]) {
+    return findStore(explicitStore, process.env, cwd);
+  }
+  try {
+    return findStore(null, process.env, cwd);
+  } catch {
+    return null;
+  }
+}
+
 export async function runCli(argv: string[]): Promise<number> {
   if (argv.length > 0 && (argv[0] === "-h" || argv[0] === "--help")) {
     printHelp();
@@ -668,12 +694,7 @@ export async function runCli(argv: string[]): Promise<number> {
 
   try {
     if (argv.length === 0) {
-      let store: string | null = null;
-      try {
-        store = findStore(null, process.env);
-      } catch {
-        store = null;
-      }
+      const store = resolveOptionalStore(undefined, process.cwd());
       if (store) {
         await serveUi({
           store,
@@ -791,16 +812,7 @@ export async function runCli(argv: string[]): Promise<number> {
       const openBrowser = !boolFlag(parsed.values, "no-open");
 
       if (!explicitDir && !fmt) {
-        let store: string | null = null;
-        if (explicitStore || process.env[STORE_ENV]) {
-          store = findStore(explicitStore, process.env);
-        } else {
-          try {
-            store = findStore(null, process.env, explicitRepo || process.cwd());
-          } catch {
-            store = null;
-          }
-        }
+        const store = resolveOptionalStore(explicitStore, explicitRepo || process.cwd());
         if (store) {
           const repo = explicitRepo || path.dirname(store);
           const outFile = exportStaticHtml(store, repo, {
@@ -813,6 +825,17 @@ export async function runCli(argv: string[]): Promise<number> {
       }
 
       const repo = explicitRepo || process.cwd();
+      let existingStore: string | null = null;
+      try {
+        existingStore = findStore(null, {}, repo);
+      } catch {
+        existingStore = null;
+      }
+      if (existingStore) {
+        process.stderr.write(
+          "Note: .sdd-ui/ store exists, but directory/--format preview does not reflect recorded approvals. Run 'sdd-ui view' without a directory to view approved state.\n",
+        );
+      }
       const { outFile } = await exportZeroConfigHtml(repo, {
         explicitDir,
         format: fmt,

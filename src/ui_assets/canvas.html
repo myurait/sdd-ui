@@ -183,7 +183,7 @@ aside.drawer.closed{width:0!important;min-width:0;border-left:0;display:none}
 .manual-toggle{font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--sub);cursor:pointer;white-space:nowrap}
 .manual-toggle:hover{color:var(--ink);background:var(--panel)}
 .manual-toggle[aria-expanded=true]{color:var(--ink);border-color:var(--ink);background:var(--panel)}
-.d-actions{padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.d-actions{padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto}
 .act-btns{display:flex;flex-wrap:wrap;gap:7px}
 .act-btn{flex:1 1 auto;min-width:0;white-space:nowrap;font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .12s}
 .act-btn:hover{background:var(--panel)}
@@ -193,7 +193,7 @@ aside.drawer.closed{width:0!important;min-width:0;border-left:0;display:none}
 .replace-draft{display:flex;flex-direction:column;gap:6px;background:var(--bg);padding:8px 10px;border-radius:7px;border:1px solid color-mix(in srgb,var(--blue) 45%,var(--line));font-size:12px}
 .replace-draft-row{display:flex;align-items:center;gap:8px}
 .replace-draft input{flex:1;font:12px/1.4 "IBM Plex Mono",monospace;padding:4px 7px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.replace-draft textarea{width:100%;min-height:76px;resize:vertical;font:12.5px/1.55 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;padding:6px 8px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.replace-draft textarea{width:100%;min-height:180px;max-height:42vh;resize:vertical;font:13px/1.6 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;padding:9px 11px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .btn[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
 .override-note{font-size:12px;line-height:1.5;color:var(--proposed);background:var(--proposed-bg);border:1px solid color-mix(in srgb,var(--proposed) 35%,transparent);border-radius:7px;padding:6px 10px}
 .d-subtabs{display:flex;gap:2px;padding:0 16px;background:var(--bg);border-top:1px solid var(--line);overflow-x:auto}
@@ -492,7 +492,7 @@ const I18N = {
     diff_expand_sec: "⋯ Expand {n} unchanged section(s) ⋯",
     diff_expand_lines: "⋯ Expand {n} unchanged line(s) ⋯",
     diff_preview: "Preview",
-    tab_review_inv: "Invalidation & Diff", tab_review_disc: "Discard Record",
+    tab_review_inv: "Invalidation & Diff", tab_review_disc: "Discard Record", tab_review_prop: "Proposal Diff",
     tab_detail: "Details", tab_docflow: "Source Doc", tab_meta: "Metadata",
     btn_rebind_activate: "Set Parent & Activate", btn_approve_no_parent: "Approve without Parent", btn_reject_discard: "Reject / Discard",
     btn_create_replace: "Draft Replacement", btn_discard_spec: "Discard Spec",
@@ -621,7 +621,7 @@ const I18N = {
     diff_expand_sec: "⋯ 未変更の {n} セクションを展開 ⋯",
     diff_expand_lines: "⋯ 未変更の {n} 行を展開 ⋯",
     diff_preview: "プレビュー",
-    tab_review_inv: "失効・差分", tab_review_disc: "破棄記録",
+    tab_review_inv: "失効・差分", tab_review_disc: "破棄記録", tab_review_prop: "差し替え差分",
     tab_detail: "詳細", tab_docflow: "原文で確認", tab_meta: "管理データ",
     btn_rebind_activate: "親を設定して有効化", btn_approve_no_parent: "親なしで承認", btn_reject_discard: "却下・破棄",
     btn_create_replace: "差し替え案を作成", btn_discard_spec: "この仕様を破棄",
@@ -750,7 +750,7 @@ const I18N = {
     diff_expand_sec: "⋯ 展开 {n} 个未变更区块 ⋯",
     diff_expand_lines: "⋯ 展开 {n} 行未变更内容 ⋯",
     diff_preview: "预览",
-    tab_review_inv: "失效与差异", tab_review_disc: "废弃记录",
+    tab_review_inv: "失效与差异", tab_review_disc: "废弃记录", tab_review_prop: "替换差异",
     tab_detail: "详情", tab_docflow: "查看原文", tab_meta: "元数据",
     btn_rebind_activate: "指定父节点并生效", btn_approve_no_parent: "无父节点直接批准", btn_reject_discard: "驳回并废弃",
     btn_create_replace: "起草替换方案", btn_discard_spec: "废弃此规范",
@@ -1930,6 +1930,7 @@ function specialTabFor(n) {
   const st = n.effective_status;
   if (st === "invalidated") return { key: "review", label: t("tab_review_inv"), autoOpen: true };
   if (st === "discarded") return { key: "review", label: t("tab_review_disc"), autoOpen: false };
+  if (n.proposal?.suggested_text) return { key: "review", label: t("tab_review_prop"), autoOpen: true };
   return null;
 }
 
@@ -2000,7 +2001,8 @@ function renderDrawer() {
   }
 
   const aiActKey = n.proposal ? AI_TO_ACT[n.proposal.action] : null;
-  const needsManualPanel = Boolean(manualActionsOpen || (sel && (sel.action === "rebind" || sel.action === "replace" || (aiActKey && sel.action !== aiActKey))));
+  const isAiMatch = Boolean(sel && aiActKey && sel.action === aiActKey);
+  const needsManualPanel = Boolean(manualActionsOpen || (sel && !isAiMatch && (sel.action === "rebind" || sel.action === "replace" || Boolean(aiActKey))));
 
   let proposalHtml = "";
   if (n.proposal && rawSt !== "discarded") {
@@ -2151,6 +2153,17 @@ function renderDrawer() {
       if (dbys.length) {
         scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_discarded_by", { n: dbys.length })}</p></div>${dbys.map(did => chipHtml(did)).join("")}`;
       }
+    } else if (n.proposal?.suggested_text) {
+      scrollContent += `<div class="sec-row"><p class="sec-lbl" style="color:var(--blue)">${t("sec_replace_prop", { uid: esc(n.uid) })}</p></div>` + renderGitHubDiff({
+        parent: n.uid,
+        role: t("role_replace"),
+        cause: "parent_revised",
+        cause_label: t("cause_replace"),
+        recorded_text: n.text || "",
+        current_text: n.proposal.suggested_text,
+        left_head: t("cur_node", { uid: n.uid }),
+        right_head: t("prop_node", { uid: n.uid }),
+      });
     }
   } else if (drawerTab === "docflow") {
     scrollContent = renderDocFlowTab(n);
@@ -2206,6 +2219,15 @@ function renderDrawer() {
   }
 
   drawer.innerHTML = stickyTop + `<div class="d-scroll">${scrollContent}</div>`;
+  fitReplaceDraft();
+}
+
+function fitReplaceDraft() {
+  const ta = $("#replaceTextInput");
+  if (!ta) return;
+  ta.style.height = "auto";
+  const maxH = Math.max(220, Math.round(window.innerHeight * 0.4));
+  ta.style.height = `${Math.min(Math.max(ta.scrollHeight + 4, 180), maxH)}px`;
 }
 
 function chipHtml(uid, role = "") {
@@ -2651,6 +2673,7 @@ document.addEventListener("click", async e => {
   if (adopt && focus) {
     const prevUid = focus;
     const act = adopt.dataset.adopt;
+    manualActionsOpen = false;
     if (act === "rebind") {
       const ps = (U[prevUid]?.proposal?.suggested_parents && U[prevUid].proposal.suggested_parents.length)
         ? U[prevUid].proposal.suggested_parents.filter(Boolean)
@@ -2671,6 +2694,7 @@ document.addEventListener("click", async e => {
     const curIdx = ordered.findIndex(x => x.uid === prevUid);
     const rotated = curIdx >= 0 ? [...ordered.slice(curIdx + 1), ...ordered.slice(0, curIdx)] : ordered;
     const nextNode = rotated.find(x => (x.effective_status === "proposed" || x.effective_status === "invalidated") && !selections[x.uid] && x.proposal)
+      || rotated.find(x => x.effective_status !== "discarded" && !selections[x.uid] && x.proposal)
       || rotated.find(x => (x.effective_status === "proposed" || x.effective_status === "invalidated") && !selections[x.uid]);
     if (nextNode) {
       focus = nextNode.uid;
@@ -2755,7 +2779,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "replaceUidInput" && focus && selections[focus]?.action === "replace") {
     selections[focus].new_uid = e.target.value;
   } else if (e.target.id === "replaceTextInput" && focus && selections[focus]?.action === "replace") {
-    selections[focus].text = e.target.value; renderDock();
+    selections[focus].text = e.target.value; fitReplaceDraft(); renderDock();
   }
 });
 document.addEventListener("change", e => {

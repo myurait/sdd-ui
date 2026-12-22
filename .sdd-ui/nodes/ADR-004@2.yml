@@ -1,0 +1,24 @@
+id: ADR-004@2
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
+  anchor: ADR-004
+parents:
+  - id: FR-5
+    role: 前提
+    hash: 22_P5hY-FwiebdtZjJxcguGF31OY2KVRwwa6uLp7Y7A
+text: |-
+  Format-Specific Read-Only Adapters with Two-Stage Adoption
+  Implements FR-5 and Q3.
+
+  SDD-UI provides format-specific read-only sync adapters unified under `sdd-ui sync <dir>` (with optional `--format aidlc|kiro|speckit` when ambiguous):
+  - AI-DLC adapter: scans AI-DLC phases (`ideation/`, `inception/`, `construction/`, `operation/`), Q&A files (`*-questions.md`), traceability metadata, and business rules (plus `sdd-ui aidlc check --record <dir>` for the AI-DLC sensor).
+  - Kiro / cc-sdd and GitHub Spec Kit adapters: detect `.kiro/specs/` and `specs/` layouts without modifying source files.
+
+  `sdd-ui adopt` extracts only high-confidence deterministic parent links (hierarchical ID prefixes, explicit cross-stage ID references, `_Requirements:` tables, `[US#]` tags, and `depends on T###` chains). Remaining unparented downstream nodes are resolved via agent-submitted `sdd-ui propose` entries.
+recorded_at: 2026-12-22T07:55:18Z
+verbatim_ref: ""
+replaced_by: []
+baseline: false
