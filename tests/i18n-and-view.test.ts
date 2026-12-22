@@ -198,7 +198,7 @@ test("view command exports single-file HTML and safely escapes </script>", async
       "REQ-1",
     ]);
     const outCustom = path.join(dir, "snapshot.html");
-    runCli(dir, ["view", "-o", outCustom]);
+    runCli(dir, ["view", "--no-open", "-o", outCustom]);
     const html = readFileSync(outCustom, "utf8");
     assert.ok(html.includes("window.SDD_UI_EMBEDDED = "));
     assert.ok(html.includes("REQ-1"));
@@ -209,15 +209,23 @@ test("view command exports single-file HTML and safely escapes </script>", async
     const payload = JSON.parse(m[1]) as { nodes: Array<{ uid: string; text: string }> };
     assert.ok(payload.nodes.some((n) => n.uid === "REQ-1" && n.text.includes("</script>")));
 
-    runCli(dir, ["view"]);
+    runCli(dir, ["view", "--no-open"]);
     assert.ok(statSync(path.join(dir, ".sdd-ui/.view/index.html")).isFile());
   });
 });
 
-test("deprecated open alias is removed", async () => {
+test("removed legacy commands and flags are rejected", async () => {
   await withTempDir((dir) => {
     initTempRepo(dir);
-    const res = runCli(dir, ["open", "--no-open"], { check: false });
-    assert.notEqual(res.status, 0);
+    for (const argv of [
+      ["open", "--no-open"],
+      ["ui", "--no-open"],
+      ["sdd", "sync", "."],
+      ["aidlc", "sync", "--record", "."],
+      ["view", "--open"],
+    ]) {
+      const res = runCli(dir, argv, { check: false });
+      assert.notEqual(res.status, 0, `expected failure for ${argv.join(" ")}`);
+    }
   });
 });

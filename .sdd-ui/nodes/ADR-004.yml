@@ -1,7 +1,7 @@
 id: ADR-004
 kind: spec
 origin: 整理
-status: active
+status: discarded
 location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
   anchor: ADR-004
@@ -20,5 +20,6 @@ text: |-
   `sdd-ui adopt` extracts only high-confidence deterministic parent links (hierarchical ID prefixes, explicit cross-stage ID references, `_Requirements:` tables, `[US#]` tags, and `depends on T###` chains). Remaining unparented downstream nodes are resolved via agent-submitted `sdd-ui propose` entries.
 recorded_at: 2026-12-21T11:53:14Z
 verbatim_ref: ""
-replaced_by: []
+replaced_by:
+  - ADR-004@2
 baseline: false

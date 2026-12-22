@@ -428,7 +428,7 @@ export function formatAdoptText(result: AdoptResult): string {
     lines.push(`  未解決: ${item.uid}（${item.path || "文書未紐付け"}）: ${item.reason}`);
   }
   if (result.proposed_count > 0 && !result.dry_run) {
-    lines.push("次の手順: `sdd-ui ui` を開き、推論された親リンクを確認・承認してください。");
+    lines.push("次の手順: `sdd-ui serve` を開き、推論された親リンクを確認・承認してください。");
   }
   return lines.join("\n");
 }

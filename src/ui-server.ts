@@ -553,7 +553,7 @@ export function createUiServer(opts: CreateUiServerOptions): {
 } {
   const host = opts.host ?? "127.0.0.1";
   if (host !== "127.0.0.1" && host !== "localhost") {
-    throw new SddUiError("セキュリティのため、sdd-ui ui は 127.0.0.1（localhost）のみで起動できます");
+    throw new SddUiError("セキュリティのため、sdd-ui serve は 127.0.0.1（localhost）のみで起動できます");
   }
   const extraAllowedHosts = (opts.allowedHosts ?? []).map(normalizeAllowedHost);
 

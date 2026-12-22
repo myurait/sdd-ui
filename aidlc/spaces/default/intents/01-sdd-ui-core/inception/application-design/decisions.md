@@ -29,9 +29,9 @@ Reviewers batch-stage decisions in the UI and apply them atomically, recording f
 ### ADR-004: Format-Specific Read-Only Adapters with Two-Stage Adoption
 Implements FR-5 and Q3.
 
-SDD-UI provides dedicated read-only sync adapters:
-- `sdd-ui aidlc sync`: scans AI-DLC phases (`inception/`, `construction/`, `operation/`), Q&A files (`*-questions.md`), traceability metadata, and business rules.
-- `sdd-ui sdd sync`: auto-detects Kiro / cc-sdd (`.kiro/specs/`) and GitHub Spec Kit (`specs/`) layouts.
+SDD-UI provides format-specific read-only sync adapters unified under `sdd-ui sync <dir>` (with optional `--format aidlc|kiro|speckit` when ambiguous):
+- AI-DLC adapter: scans AI-DLC phases (`ideation/`, `inception/`, `construction/`, `operation/`), Q&A files (`*-questions.md`), traceability metadata, and business rules (plus `sdd-ui aidlc check --record <dir>` for the AI-DLC sensor).
+- Kiro / cc-sdd and GitHub Spec Kit adapters: detect `.kiro/specs/` and `specs/` layouts without modifying source files.
 
 `sdd-ui adopt` extracts only high-confidence deterministic parent links (hierarchical ID prefixes, explicit cross-stage ID references, `_Requirements:` tables, `[US#]` tags, and `depends on T###` chains). Remaining unparented downstream nodes are resolved via agent-submitted `sdd-ui propose` entries.
 

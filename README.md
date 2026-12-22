@@ -48,9 +48,20 @@ SDD workflows generate rich Markdown artifacts (`requirements.md`, `spec.md`, `r
 - **UI-First Approval Workflow**: AI agents submit proposals via `sdd-ui propose` (`approve`, `revalidate`, `rebind`, `replace`, `discard`); humans review, preview before/after gate status, and commit in the browser.
 - **2-Stage Hybrid Adoption**: Deterministic explicit-reference linking (`sdd-ui adopt`) followed by optional AI semantic parent proposals for existing brownfield specs.
 - **Multilingual UI & CLI (`EN` / `日本語` / `简体中文`)**: Auto-detects browser language on first visit, supports manual switching in the menu (`?lang=en|ja|zh`), and accepts EN/JA/ZH action and origin aliases on the CLI.
-- **Multi-Repo Switcher**: Inspect multiple SDD repositories from a single UI server (`sdd-ui ui --add-repo <path>`).
+- **Multi-Repo Switcher**: Inspect multiple SDD repositories from a single UI server (`sdd-ui serve --add-repo <path>`).
 
 ## Quickstart
+
+### Try Instantly (Zero Config, No `.sdd-ui/` Created)
+
+```bash
+# Run in any existing AI-DLC, Kiro, or GitHub Spec Kit repository
+# Auto-launches zero-config view (or serve if .sdd-ui/ already exists)
+npx sdd-ui
+
+# Or explicitly view a single spec directory without touching your repo
+npx sdd-ui view [dir]
+```
 
 ### Install / Run (Node.js >= 20)
 
@@ -67,35 +78,26 @@ cd sdd-ui
 npm ci && npm run build
 ```
 
-### Run on a Kiro or GitHub Spec Kit Repository
+### Continuous Governance (Approval UI & Invalidation Gate)
 
 ```bash
 # 1. Initialize the .sdd-ui/ sidecar in your project
 sdd-ui init
 sdd-ui baseline set
 
-# 2. Import an SDD feature directory (auto-detects Kiro or Spec Kit)
-sdd-ui sdd sync .kiro/specs/my-feature
-# or: sdd-ui sdd sync specs/001-my-feature
+# 2. Import an AI-DLC, Kiro, or GitHub Spec Kit directory (auto-detects single format; pass --format if ambiguous)
+sdd-ui sync aidlc/spaces/default/intents/my-intent
+# or: sdd-ui sync .kiro/specs/my-feature
+# or: sdd-ui sync specs/001-my-feature
 
 # 3. Infer deterministic parent links as reviewable proposals
 sdd-ui adopt
 
-# 4. Open the interactive Approval UI (http://127.0.0.1:8765/)
-sdd-ui ui
+# 4. Launch the interactive Approval UI (http://127.0.0.1:8765/)
+sdd-ui serve
 
 # Or export a standalone single-file HTML snapshot (no server required)
-sdd-ui view -o spec-dag.html
-```
-
-### Run on an AI-DLC Intent
-
-```bash
-sdd-ui init
-sdd-ui baseline set
-sdd-ui aidlc sync --record aidlc/spaces/default/intents/my-intent
-sdd-ui adopt
-sdd-ui ui
+sdd-ui view -o spec-dag.html --no-open
 ```
 
 ### CI / Pre-Implementation Gate
@@ -112,14 +114,13 @@ sdd-ui eval
 
 | Command | Description |
 |---|---|
+| `sdd-ui` | Auto-launch (`serve` if `.sdd-ui/` exists, else zero-config `view`) |
+| `sdd-ui view [dir] [-o <path>] [--no-open]` | Open a standalone single-file HTML view (`file://` ready, no server; prompts in English when multiple spec dirs exist on TTY) |
+| `sdd-ui serve [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]` | Start the interactive local Approval Web UI (binds `127.0.0.1` only; `--allow-host` accepts an extra `Host` header such as a Tailscale Serve or reverse-proxy name) |
 | `sdd-ui init` | Initialize `.sdd-ui/` sidecar and `.gitignore` / `.gitattributes` entries |
-| `sdd-ui sdd sync <dir>` | Non-invasively import a Kiro / cc-sdd or GitHub Spec Kit spec directory |
-| `sdd-ui aidlc sync --record <dir>` | Import an AI-DLC intent directory |
-| `sdd-ui sync` | Re-read registered Markdown documents and recompute invalidations |
+| `sdd-ui sync [dir] [--format aidlc\|kiro\|speckit]` | Import an AI-DLC / Kiro / Spec Kit directory or re-sync registered Markdown documents |
 | `sdd-ui adopt` | Infer deterministic parent candidates as UI proposals |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | Create an AI proposal (`approve`, `revalidate`, `rebind`, `replace`, `discard`; also accepts JA/ZH labels) |
-| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | Start the interactive local Approval Web UI (binds `127.0.0.1` only; `--allow-host` accepts an extra `Host` header such as a Tailscale Serve or reverse-proxy name) |
-| `sdd-ui view [-o <path>] [--open]` | Export a standalone single-file HTML view (`file://` ready, no server) |
 | `sdd-ui check [--strict] [--json]` | Inspect invalidations and pending proposals (exit 2 on `--strict` when blocked) |
 | `sdd-ui eval [--json]` | Output deterministic linkage, depth, self-containment, and blast-radius metrics |
 | `sdd-ui context` | Export active specifications and forbidden (invalidated/discarded) nodes for AI prompts |

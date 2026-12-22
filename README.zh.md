@@ -48,9 +48,20 @@
 - **审批 UI 驱动工作流**：AI 通过 `sdd-ui propose` 提交建议，人工在浏览器中预览应用前后的门禁状态后统一确认。
 - **两阶段混合接入**：先通过 `sdd-ui adopt` 进行零误报的确定性显式引用关联，再针对未关联节点由 AI 结合语义补充父节点建议。
 - **三语支持（英文 / 日文 / 简体中文）**：首次访问根据浏览器语言自动选择，并可在菜单中随时切换 `EN / 日本語 / 中文`（支持 `?lang=en|ja|zh`）；CLI 同时支持中/英/日操作与来源别名。
-- **多仓库切换**：通过 `sdd-ui ui --add-repo <path>` 在同一个本地 UI 中切换查看多个 SDD 项目。
+- **多仓库切换**：通过 `sdd-ui serve --add-repo <path>` 在同一个本地 UI 中切换查看多个 SDD 项目。
 
 ## 快速开始
+
+### 一条命令零配置体验（不创建 `.sdd-ui/`）
+
+```bash
+# 在任意现有 AI-DLC / Kiro / GitHub Spec Kit 仓库根目录直接运行
+# 若已存在 .sdd-ui/ 则自动启动 serve，否则以零配置 view 打开单文件 HTML
+npx sdd-ui
+
+# 或显式指定单个规范目录进行只读预览
+npx sdd-ui view aidlc/spaces/default/intents/my-intent
+```
 
 ### 安装 / 运行（需要 Node.js >= 20）
 
@@ -67,35 +78,26 @@ cd sdd-ui
 npm ci && npm run build
 ```
 
-### 在 Kiro 或 GitHub Spec Kit 仓库中使用
+### 持续治理（交互式审批 UI 与失效门禁）
 
 ```bash
 # 1. 初始化 .sdd-ui/ 侧车目录
 sdd-ui init
 sdd-ui baseline set
 
-# 2. 非侵入导入 SDD 规范目录（自动识别 Kiro 或 Spec Kit）
-sdd-ui sdd sync .kiro/specs/my-feature
-# 或：sdd-ui sdd sync specs/001-my-feature
+# 2. 导入 AI-DLC / Kiro / Spec Kit 规范目录（单一格式自动识别，存在歧义时使用 --format）
+sdd-ui sync aidlc/spaces/default/intents/my-intent
+# 或：sdd-ui sync .kiro/specs/my-feature
+# 或：sdd-ui sync specs/001-my-feature
 
 # 3. 确定性推断父节点关联并生成可审批建议
 sdd-ui adopt
 
 # 4. 启动本地交互式审批 UI（http://127.0.0.1:8765/）
-sdd-ui ui
+sdd-ui serve
 
-# 或导出无需服务器的单文件只读 HTML 视图
-sdd-ui view -o spec-dag.html
-```
-
-### 在 AI-DLC 项目中使用
-
-```bash
-sdd-ui init
-sdd-ui baseline set
-sdd-ui aidlc sync --record aidlc/spaces/default/intents/my-intent
-sdd-ui adopt
-sdd-ui ui
+# 或仅导出单文件 HTML 快照而不打开浏览器
+sdd-ui view -o spec-dag.html --no-open
 ```
 
 ### CI / 实现前门禁与一致性评估
@@ -112,14 +114,13 @@ sdd-ui eval
 
 | 命令 | 说明 |
 |---|---|
+| `sdd-ui` | 自动启动（存在 `.sdd-ui/` 时启动 `serve`，否则执行零配置 `view`） |
+| `sdd-ui view [dir] [-o <path>] [--no-open]` | 导出并打开无需服务器的单文件 HTML 视图（检测到多个候选目录时交互选择或提示显式路径） |
+| `sdd-ui serve [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]` | 启动本地交互式审批 Web UI（仅监听 `127.0.0.1`；通过 Tailscale Serve 或反向代理访问时用 `--allow-host` 放行对应 `Host`） |
 | `sdd-ui init` | 初始化 `.sdd-ui/` 侧车目录及 `.gitignore` / `.gitattributes` 规则 |
-| `sdd-ui sdd sync <dir>` | 非侵入导入 Kiro / cc-sdd 或 GitHub Spec Kit 规范目录 |
-| `sdd-ui aidlc sync --record <dir>` | 导入 AI-DLC 的 intent 目录 |
-| `sdd-ui sync` | 重新读取已注册 Markdown 文档并重算失效状态 |
+| `sdd-ui sync [dir] [--format aidlc\|kiro\|speckit]` | 导入 AI-DLC / Kiro / Spec Kit 规范目录或重新同步已注册 Markdown 文档 |
 | `sdd-ui adopt` | 基于显式引用确定性推断父节点候选并生成 UI 建议 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | 创建 AI 审批建议（支持 `approve`/`revalidate`/`rebind`/`replace`/`discard` 及中文/日文别名） |
-| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 启动本地交互式审批 Web UI（仅监听 `127.0.0.1`；通过 Tailscale Serve 或反向代理访问时，用 `--allow-host` 放行对应的 `Host`） |
-| `sdd-ui view [-o <path>] [--open]` | 导出无需服务器的单文件 HTML 视图（可直接 `file://` 打开） |
 | `sdd-ui check [--strict] [--json]` | 检查失效与待审批项（`--strict` 在阻断时返回退出码 2） |
 | `sdd-ui eval [--json]` | 输出关联率、最大层级、单条成文率与最大影响半径比 |
 | `sdd-ui context` | 导出供 AI 提示词使用的有效规范与禁止引用（失效/废弃）清单 |

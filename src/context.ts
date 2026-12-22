@@ -135,7 +135,7 @@ export function formatContextMarkdown(data: ContextPayload): string {
   if (data.invalidated.length > 0) {
     lines.push("## 参照禁止：失効済みノード", "");
     lines.push(
-      "以下のノードは上位前提の変更により失効しています。設計・実装の根拠にせず、`sdd-ui ui` で再有効化・親付け替え・破棄を確定してください。",
+      "以下のノードは上位前提の変更により失効しています。設計・実装の根拠にせず、`sdd-ui serve` で再有効化・親付け替え・破棄を確定してください。",
       "",
     );
     for (const item of data.invalidated) {

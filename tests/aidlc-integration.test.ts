@@ -66,7 +66,7 @@ test("aidlc full integration: traceability, BR, intent capture, and questions", 
       "utf8",
     );
 
-    runCli(dir, ["aidlc", "sync", "--record", record]);
+    runCli(dir, ["sync", record]);
 
     const nodesDir = path.join(dir, ".sdd-ui/nodes");
     assert.ok(statSync(path.join(nodesDir, "FR1.yml")).isFile());

@@ -104,9 +104,13 @@ function orderedSddFiles(root: string, fmt: SddFormat): string[] {
 /**
  * Non-invasively import a Kiro / cc-sdd or GitHub Spec Kit specification directory.
  */
-export function importSdd(prov: Provenance, specDir: string): string[] {
+export function importSdd(
+  prov: Provenance,
+  specDir: string,
+  explicitFormat?: SddFormat | null,
+): string[] {
   const root = path.resolve(specDir);
-  const fmt = detectSddFormat(root);
+  const fmt = explicitFormat ?? detectSddFormat(root);
   const files = orderedSddFiles(root, fmt);
   const lines = [
     `SDD 形式を検出しました: ${fmt}（${normalizeDocumentPath(root, prov.repo)}）`,

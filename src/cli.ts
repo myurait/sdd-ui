@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { adoptUnparented, formatAdoptText } from "./adopt.js";
 import { importRecord } from "./aidlc.js";
+import { exportZeroConfigHtml, parseSyncFormat, syncDirectory } from "./auto-view.js";
 import { buildContext, formatContextMarkdown } from "./context.js";
 import { SddUiError } from "./errors.js";
 import { evaluateWorkspace, formatEvalText } from "./eval-metrics.js";
@@ -26,8 +27,7 @@ import {
   revalidate,
   type ReplaceItemInput,
 } from "./records.js";
-import { importSdd } from "./sdd.js";
-import { findStore, STORE_DIRNAME, targetStore } from "./store.js";
+import { findStore, STORE_DIRNAME, STORE_ENV, targetStore } from "./store.js";
 import { syncDocuments } from "./sync.js";
 import { exportStaticHtml, normalizeAllowedHost, serveUi } from "./ui-server.js";
 import {
@@ -190,16 +190,29 @@ function printHelp(): void {
   printLine(`sdd-ui ${TOOL_VERSION} — Interactive DAG and approval UI for Spec-Driven Development
 
 Usage:
+  sdd-ui                         Auto-launch (serve if .sdd-ui/ exists, else zero-config view)
   sdd-ui <command> [options]
 
-Commands:
-  version                        Show version
+Daily Commands:
+  view [dir] [-o <path>] [--no-open] [--format aidlc|kiro|speckit]
+                                 Open a standalone single-file HTML view (no server; zero-config capable)
+  serve [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]
+                                 Start local interactive approval Web UI (127.0.0.1)
   init [--hooks]                 Initialize .sdd-ui/ sidecar store
-  doc add <path>                 Register a Markdown specification document
-  baseline set [commit]          Record baseline git commit (default: HEAD)
-  sync [paths...]                Sync declarative spec items from registered documents
+  sync [dir|paths...] [--format aidlc|kiro|speckit]
+                                 Import an AI-DLC / Kiro / Spec Kit directory or re-sync registered docs
+  check [--strict] [--scope ...] [--json]
+                                 Check dynamic invalidations and consistency
+
+Agent / Automation Commands:
   adopt [--scope ...] [--dry-run] [--json]
-                                 Infer parent candidates for brownfield specs as proposals
+                                 Infer deterministic parent candidates as proposals
+  propose <uid> --action <action> --text <text>
+                                 Create an AI proposal for the approval UI
+  context [--doc ...] [--json]   Output active/invalidated/proposed/discarded AI context
+  eval [--json]                  Evaluate graph integrity metrics
+  baseline set [commit]          Record baseline git commit (default: HEAD)
+  doc add <path>                 Register a Markdown specification document
   ask --text <text>              Create a question node (proposed)
   answer --origin <origin> --text <text> [--to ...] [--premise ...]
                                  Record a user answer or approval node
@@ -210,23 +223,13 @@ Commands:
   rebind <uid> --parent <uids...> Rebind parent links and revalidate
   replace <uid> --text <text>... Replace a node with one or more successors
   discard <uids...>              Discard node(s) while preserving history
-  propose <uid> --action <action> --text <text>
-                                 Create an AI proposal for the approval UI
-  check [--strict] [--scope ...] [--json]
-                                 Check dynamic invalidations and consistency
-  context [--doc ...] [--json]   Output active/invalidated/proposed/discarded AI context
   tree <uid> [--up] [--json]     Display upstream or downstream causal tree
   show <uid> [--json]            Show node details, parent diff, and history
   docs [--json]                  Show per-document 4-state counts
-  eval [--json]                  Evaluate graph integrity metrics
-  sdd sync <dir>                 Import Kiro / cc-sdd or GitHub Spec Kit directory
-  aidlc sync --record <dir>      Import and sync AI-DLC intent record
   aidlc check --record <dir> [--mode write|gate] [--scope ...] [--json]
                                  Sync and run AI-DLC sensor check
-  ui [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]
-                                 Start local interactive approval Web UI (127.0.0.1)
-  view [-o <path>] [--open]      Export standalone single-file HTML view (no server)
-  hook <post-tool-use|stop>      Run AI harness hook`);
+  hook <post-tool-use|stop>      Run AI harness hook
+  version                        Show version`);
 }
 
 function runWithProvenance(command: string, rest: string[], prov: Provenance): number {
@@ -256,7 +259,36 @@ function runWithProvenance(command: string, rest: string[], prov: Provenance): n
     }
 
     case "sync": {
-      const parsed = parseCommandArgs(rest, LOCATION_OPTIONS);
+      const parsed = parseCommandArgs(rest, {
+        ...LOCATION_OPTIONS,
+        format: { kind: "string" },
+      });
+      const fmt = parseSyncFormat(optionalString(parsed.values, "format"));
+      if (parsed.positionals.length === 1) {
+        const candidate = path.resolve(prov.repo, parsed.positionals[0]);
+        if (existsSync(candidate) && statSync(candidate).isDirectory()) {
+          const lines = syncDirectory(prov, candidate, fmt);
+          printLine(lines.length > 0 ? lines.join("\n") : "変更はありませんでした。");
+          return 0;
+        }
+      }
+      const registered = new Set(prov.config().documents.map((e) => e.path));
+      for (const rawTarget of parsed.positionals) {
+        const candidate = path.resolve(prov.repo, rawTarget);
+        if (!existsSync(candidate)) {
+          const norm = rawTarget.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+          if (!registered.has(norm)) {
+            throw new SddUiError(
+              `Path not found: ${rawTarget}. Specify a path relative to the repository root (${prov.repo}).`,
+            );
+          }
+        }
+      }
+      if (fmt) {
+        throw new SddUiError(
+          "--format can only be used with a directory path: sdd-ui sync <dir> --format aidlc|kiro|speckit",
+        );
+      }
       const lines = syncDocuments(prov, parsed.positionals);
       printLine(lines.length > 0 ? lines.join("\n") : "変更はありませんでした。");
       return 0;
@@ -586,45 +618,21 @@ function runWithProvenance(command: string, rest: string[], prov: Provenance): n
       return 0;
     }
 
-    case "sdd": {
-      const [sub, ...subRest] = rest;
-      if (sub !== "sync") {
-        throw new SddUiError("使い方: sdd-ui sdd sync <DIR>");
-      }
-      const parsed = parseCommandArgs(subRest, LOCATION_OPTIONS);
-      if (parsed.positionals.length !== 1) {
-        throw new SddUiError("使い方: sdd-ui sdd sync <DIR>");
-      }
-      const lines = importSdd(prov, parsed.positionals[0]);
-      printLine(lines.length > 0 ? lines.join("\n") : "変更はありませんでした。");
-      return 0;
-    }
-
     case "aidlc": {
       const [sub, ...subRest] = rest;
-      if (sub !== "sync" && sub !== "check") {
-        throw new SddUiError("使い方: sdd-ui aidlc <sync|check> --record <DIR>");
+      if (sub !== "check") {
+        throw new SddUiError("Usage: sdd-ui aidlc check --record <DIR> [--mode write|gate] [--json]");
       }
-      const specs: Record<string, OptionSpec> = {
+      const parsed = parseCommandArgs(subRest, {
         ...LOCATION_OPTIONS,
         record: { kind: "string" },
-        ...(sub === "check"
-          ? {
-              mode: { kind: "string" },
-              scope: { kind: "list" },
-              json: { kind: "boolean" },
-            }
-          : {}),
-      };
-      const parsed = parseCommandArgs(subRest, specs);
+        mode: { kind: "string" },
+        scope: { kind: "list" },
+        json: { kind: "boolean" },
+      });
       const record = requireString(parsed.values, "record");
       const importLines = importRecord(prov, record);
       const syncLines = syncDocuments(prov);
-      if (sub === "sync") {
-        const allLines = [...importLines, ...syncLines];
-        printLine(allLines.length > 0 ? allLines.join("\n") : "変更はありませんでした。");
-        return 0;
-      }
       const mode = optionalString(parsed.values, "mode") ?? "write";
       if (mode !== "write" && mode !== "gate") {
         throw new SddUiError(`--mode は write または gate を指定してください: ${mode}`);
@@ -664,18 +672,48 @@ function extractStoreAndRepo(argv: string[]): { store?: string; repo?: string } 
   return { store, repo };
 }
 
-export async function runCli(argv: string[]): Promise<number> {
-  if (argv.length === 0 || argv[0] === "-h" || argv[0] === "--help") {
-    printHelp();
-    return 0;
+function resolveOptionalStore(
+  explicitStore?: string,
+  cwd: string = process.cwd(),
+): string | null {
+  if (explicitStore || process.env[STORE_ENV]) {
+    return findStore(explicitStore, process.env, cwd);
   }
-  const [command, ...rest] = argv;
-  if (command === "version" || command === "--version" || command === "-V") {
-    printLine(`sdd-ui ${TOOL_VERSION}`);
+  try {
+    return findStore(null, process.env, cwd);
+  } catch {
+    return null;
+  }
+}
+
+export async function runCli(argv: string[]): Promise<number> {
+  if (argv.length > 0 && (argv[0] === "-h" || argv[0] === "--help")) {
+    printHelp();
     return 0;
   }
 
   try {
+    if (argv.length === 0) {
+      const store = resolveOptionalStore(undefined, process.cwd());
+      if (store) {
+        await serveUi({
+          store,
+          repo: path.dirname(store),
+          port: 8765,
+          openBrowser: true,
+        });
+        return 0;
+      }
+      const { outFile } = await exportZeroConfigHtml(process.cwd(), { openBrowser: true });
+      printLine(`Exported HTML view: ${outFile}`);
+      return 0;
+    }
+
+    const [command, ...rest] = argv;
+    if (command === "version" || command === "--version" || command === "-V") {
+      printLine(`sdd-ui ${TOOL_VERSION}`);
+      return 0;
+    }
     if (command === "init") {
       const parsed = parseCommandArgs(rest, {
         ...LOCATION_OPTIONS,
@@ -711,7 +749,7 @@ export async function runCli(argv: string[]): Promise<number> {
       return hookMain(event);
     }
 
-    if (command === "ui") {
+    if (command === "serve") {
       const parsed = parseCommandArgs(rest, {
         ...LOCATION_OPTIONS,
         "add-repo": { kind: "multi-string" },
@@ -755,19 +793,56 @@ export async function runCli(argv: string[]): Promise<number> {
       const parsed = parseCommandArgs(rest, {
         ...LOCATION_OPTIONS,
         out: { kind: "string", short: "o" },
-        open: { kind: "boolean" },
+        "no-open": { kind: "boolean" },
+        format: { kind: "string" },
       });
       if (boolFlag(parsed.values, "help")) {
         printHelp();
         return 0;
       }
-      const store = findStore(optionalString(parsed.values, "store"), process.env);
-      const repo = optionalString(parsed.values, "repo") || path.dirname(store);
-      const outFile = exportStaticHtml(store, repo, {
+      if (parsed.positionals.length > 1) {
+        throw new SddUiError(
+          "Usage: sdd-ui view [dir] [-o <path>] [--no-open] [--format aidlc|kiro|speckit]",
+        );
+      }
+      const explicitDir = parsed.positionals[0] ?? null;
+      const fmt = parseSyncFormat(optionalString(parsed.values, "format"));
+      const explicitStore = optionalString(parsed.values, "store");
+      const explicitRepo = optionalString(parsed.values, "repo");
+      const openBrowser = !boolFlag(parsed.values, "no-open");
+
+      if (!explicitDir && !fmt) {
+        const store = resolveOptionalStore(explicitStore, explicitRepo || process.cwd());
+        if (store) {
+          const repo = explicitRepo || path.dirname(store);
+          const outFile = exportStaticHtml(store, repo, {
+            outPath: optionalString(parsed.values, "out"),
+            openBrowser,
+          });
+          printLine(`Exported HTML view: ${outFile}`);
+          return 0;
+        }
+      }
+
+      const repo = explicitRepo || process.cwd();
+      let existingStore: string | null = null;
+      try {
+        existingStore = findStore(null, {}, repo);
+      } catch {
+        existingStore = null;
+      }
+      if (existingStore) {
+        process.stderr.write(
+          "Note: .sdd-ui/ store exists, but directory/--format preview does not reflect recorded approvals. Run 'sdd-ui view' without a directory to view approved state.\n",
+        );
+      }
+      const { outFile } = await exportZeroConfigHtml(repo, {
+        explicitDir,
+        format: fmt,
         outPath: optionalString(parsed.values, "out"),
-        openBrowser: boolFlag(parsed.values, "open"),
+        openBrowser,
       });
-      printLine(`HTML を出力しました: ${outFile}`);
+      printLine(`Exported HTML view: ${outFile}`);
       return 0;
     }
 
@@ -792,7 +867,6 @@ export async function runCli(argv: string[]): Promise<number> {
       "show",
       "docs",
       "eval",
-      "sdd",
       "aidlc",
     ]);
     if (!KNOWN_STORE_COMMANDS.has(command)) {
