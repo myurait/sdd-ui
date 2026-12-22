@@ -1,21 +1,33 @@
 import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline/promises";
 
 import { adoptUnparented } from "./adopt.js";
 import { importRecord } from "./aidlc.js";
 import { SddUiError } from "./errors.js";
 import { initStore } from "./init-store.js";
-import { openProvenance } from "./provenance.js";
+import { openProvenance, type Provenance } from "./provenance.js";
 import { importSdd } from "./sdd.js";
 import { STORE_DIRNAME } from "./store.js";
 import { syncDocuments } from "./sync.js";
 import { compareStrings } from "./text-utils.js";
 import { exportStaticHtml } from "./ui-server.js";
 
-export interface DiscoveredTargets {
-  aidlc: string[];
-  sdd: string[];
+export type SyncFormat = "aidlc" | "kiro" | "speckit";
+
+export const SYNC_FORMATS: readonly SyncFormat[] = ["aidlc", "kiro", "speckit"] as const;
+
+const FORMAT_LABELS: Record<SyncFormat, string> = {
+  aidlc: "AI-DLC",
+  kiro: "Kiro",
+  speckit: "Spec Kit",
+};
+
+export interface DiscoveredTarget {
+  format: SyncFormat;
+  dir: string;
+  rel: string;
 }
 
 function isDir(target: string): boolean {
@@ -50,14 +62,84 @@ function looksLikeAidlcRecord(dir: string): boolean {
   );
 }
 
+export function parseSyncFormat(raw?: string | null): SyncFormat | null {
+  if (!raw) return null;
+  const norm = raw.trim().toLowerCase();
+  if (norm === "aidlc" || norm === "kiro" || norm === "speckit") {
+    return norm;
+  }
+  throw new SddUiError(
+    `Invalid --format value: ${raw}. Expected one of: ${SYNC_FORMATS.join(", ")}.`,
+  );
+}
+
+/**
+ * Determine the SDD format of a single target directory.
+ * Fails loudly when ambiguous rather than guessing with hidden precedence.
+ */
+export function detectDirectoryFormat(
+  dir: string,
+  explicitFormat?: SyncFormat | null,
+): SyncFormat {
+  const root = path.resolve(dir);
+  if (!isDir(root)) {
+    throw new SddUiError(`Specification directory not found: ${dir}`);
+  }
+  if (explicitFormat) {
+    return explicitFormat;
+  }
+  const matches: SyncFormat[] = [];
+  if (looksLikeAidlcRecord(root)) {
+    matches.push("aidlc");
+  }
+  if (isFile(path.join(root, "spec.md"))) {
+    matches.push("speckit");
+  }
+  if (isFile(path.join(root, "requirements.md"))) {
+    matches.push("kiro");
+  }
+  if (matches.length === 0) {
+    throw new SddUiError(
+      `Could not detect an AI-DLC, Kiro, or Spec Kit structure in: ${dir}. Pass --format aidlc|kiro|speckit if needed.`,
+    );
+  }
+  if (matches.length > 1) {
+    throw new SddUiError(
+      `Ambiguous specification directory (matches: ${matches.join(", ")}): ${dir}. Specify --format aidlc|kiro|speckit explicitly.`,
+    );
+  }
+  return matches[0];
+}
+
+/**
+ * Import and sync a single AI-DLC, Kiro, or GitHub Spec Kit directory into `prov`.
+ */
+export function syncDirectory(
+  prov: Provenance,
+  dir: string,
+  explicitFormat?: SyncFormat | null,
+): string[] {
+  const root = path.resolve(dir);
+  const fmt = detectDirectoryFormat(root, explicitFormat);
+  if (fmt === "aidlc") {
+    const importLines = importRecord(prov, root);
+    const syncLines = syncDocuments(prov);
+    return [...importLines, ...syncLines];
+  }
+  return importSdd(prov, root, fmt);
+}
+
 /**
  * Auto-discover AI-DLC, Kiro / cc-sdd, and GitHub Spec Kit directories under `repo`
  * without requiring `.sdd-ui/` initialization.
  */
-export function discoverSddTargets(repo: string): DiscoveredTargets {
+export function discoverSddTargets(repo: string): DiscoveredTarget[] {
   const root = path.resolve(repo);
-  const aidlc: string[] = [];
-  const sdd: string[] = [];
+  const targets: DiscoveredTarget[] = [];
+  const push = (format: SyncFormat, dir: string): void => {
+    const rel = path.relative(root, dir).replace(/\\/g, "/") || ".";
+    targets.push({ format, dir, rel });
+  };
 
   // 1. AI-DLC 2.x: aidlc/spaces/<space>/intents/<intent>/
   const spacesRoot = path.join(root, "aidlc", "spaces");
@@ -65,7 +147,7 @@ export function discoverSddTargets(repo: string): DiscoveredTargets {
     const intentsDir = path.join(spaceDir, "intents");
     for (const intentDir of subdirs(intentsDir)) {
       if (looksLikeAidlcRecord(intentDir)) {
-        aidlc.push(intentDir);
+        push("aidlc", intentDir);
       }
     }
   }
@@ -73,14 +155,14 @@ export function discoverSddTargets(repo: string): DiscoveredTargets {
   // 2. AI-DLC v1: aidlc-docs/
   const aidlcDocs = path.join(root, "aidlc-docs");
   if (looksLikeAidlcRecord(aidlcDocs)) {
-    aidlc.push(aidlcDocs);
+    push("aidlc", aidlcDocs);
   }
 
   // 3. Kiro / cc-sdd: .kiro/specs/<feature>/
   const kiroRoot = path.join(root, ".kiro", "specs");
   for (const featureDir of subdirs(kiroRoot)) {
     if (isFile(path.join(featureDir, "requirements.md"))) {
-      sdd.push(featureDir);
+      push("kiro", featureDir);
     }
   }
 
@@ -88,47 +170,113 @@ export function discoverSddTargets(repo: string): DiscoveredTargets {
   const speckitRoot = path.join(root, "specs");
   for (const featureDir of subdirs(speckitRoot)) {
     if (isFile(path.join(featureDir, "spec.md"))) {
-      sdd.push(featureDir);
+      push("speckit", featureDir);
     }
   }
 
-  return { aidlc, sdd };
+  return targets;
+}
+
+export function formatTargetList(targets: readonly DiscoveredTarget[]): string {
+  return targets
+    .map((t, i) => `  ${i + 1}) [${FORMAT_LABELS[t.format]}] ${t.rel}`)
+    .join("\n");
+}
+
+async function promptTargetSelection(targets: readonly DiscoveredTarget[]): Promise<number | null> {
+  process.stdout.write("Multiple specification directories found. Select one to view:\n");
+  process.stdout.write(`${formatTargetList(targets)}\n`);
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = await rl.question(`Enter number (1-${targets.length}): `);
+    const num = Number(answer.trim());
+    if (!Number.isInteger(num) || num < 1 || num > targets.length) {
+      return null;
+    }
+    return num - 1;
+  } finally {
+    rl.close();
+  }
+}
+
+export async function resolveZeroConfigTarget(
+  repo: string,
+  opts: {
+    explicitDir?: string | null;
+    format?: SyncFormat | null;
+    interactive?: boolean;
+    promptChoice?: (targets: readonly DiscoveredTarget[]) => Promise<number | null>;
+  } = {},
+): Promise<DiscoveredTarget> {
+  const repoPath = path.resolve(repo);
+  if (opts.explicitDir) {
+    const resolved = path.resolve(repoPath, opts.explicitDir);
+    const fmt = detectDirectoryFormat(resolved, opts.format);
+    const rel = path.relative(repoPath, resolved).replace(/\\/g, "/") || ".";
+    return { format: fmt, dir: resolved, rel };
+  }
+
+  const allTargets = discoverSddTargets(repoPath);
+  const targets = opts.format
+    ? allTargets.filter((t) => t.format === opts.format)
+    : allTargets;
+
+  if (targets.length === 0) {
+    throw new SddUiError(
+      `No ${STORE_DIRNAME}/ store or AI-DLC / Kiro / Spec Kit directory found in: ${repoPath}. Run 'sdd-ui init' or pass a spec directory to 'sdd-ui view <dir>'.`,
+    );
+  }
+  if (targets.length === 1) {
+    return targets[0];
+  }
+
+  const isInteractive =
+    opts.interactive ?? Boolean(process.stdin.isTTY && process.stdout.isTTY);
+  if (isInteractive || opts.promptChoice) {
+    const pick = opts.promptChoice
+      ? await opts.promptChoice(targets)
+      : await promptTargetSelection(targets);
+    if (pick === null || pick < 0 || pick >= targets.length) {
+      throw new SddUiError(
+        `Selection cancelled or invalid. Run 'sdd-ui view <dir>' to specify a target directly.`,
+      );
+    }
+    return targets[pick];
+  }
+
+  throw new SddUiError(
+    `Multiple specification directories found:\n${formatTargetList(targets)}\nRun 'sdd-ui view <dir>' to choose one explicitly.`,
+  );
 }
 
 /**
  * Generate a standalone HTML view directly from an uninitialized AI-DLC / Kiro / Spec Kit
  * repository using a temporary sidecar store. Leaves the target repository completely untouched.
  */
-export function exportZeroConfigHtml(
+export async function exportZeroConfigHtml(
   repo: string,
-  opts: { outPath?: string | null; openBrowser?: boolean } = {},
-): { outFile: string; targets: DiscoveredTargets } {
+  opts: {
+    explicitDir?: string | null;
+    format?: SyncFormat | null;
+    outPath?: string | null;
+    openBrowser?: boolean;
+    interactive?: boolean;
+    promptChoice?: (targets: readonly DiscoveredTarget[]) => Promise<number | null>;
+  } = {},
+): Promise<{ outFile: string; target: DiscoveredTarget }> {
   const repoPath = path.resolve(repo);
-  const targets = discoverSddTargets(repoPath);
-  if (targets.aidlc.length === 0 && targets.sdd.length === 0) {
-    throw new SddUiError(
-      `ノードの保存場所（${STORE_DIRNAME}/）も AI-DLC / Kiro / Spec Kit の仕様ディレクトリも見つかりません: ${repoPath}（sdd-ui init で初期化するか、仕様リポジトリ直下で実行してください）`,
-    );
-  }
+  const target = await resolveZeroConfigTarget(repoPath, opts);
 
   const tmpRoot = mkdtempSync(path.join(os.tmpdir(), "sdd-ui-view-"));
   const tmpStore = path.join(tmpRoot, STORE_DIRNAME);
   try {
     initStore(tmpStore, repoPath);
     const prov = openProvenance(tmpStore, repoPath);
-    for (const recordDir of targets.aidlc) {
-      importRecord(prov, recordDir);
-    }
-    for (const sddDir of targets.sdd) {
-      importSdd(prov, sddDir);
-    }
-    if (targets.aidlc.length > 0) {
-      syncDocuments(prov);
-    }
+    syncDirectory(prov, target.dir, target.format);
     adoptUnparented(prov);
 
     const safeName =
-      (path.basename(repoPath) || "spec")
+      (path.basename(target.dir) || path.basename(repoPath) || "spec")
         .replace(/[^A-Za-z0-9._-]+/g, "-")
         .replace(/^-+|-+$/g, "") || "spec";
     const targetOut = opts.outPath
@@ -137,9 +285,9 @@ export function exportZeroConfigHtml(
 
     const outFile = exportStaticHtml(tmpStore, repoPath, {
       outPath: targetOut,
-      openBrowser: opts.openBrowser,
+      openBrowser: opts.openBrowser ?? true,
     });
-    return { outFile, targets };
+    return { outFile, target };
   } finally {
     if (existsSync(tmpRoot)) {
       rmSync(tmpRoot, { recursive: true, force: true });

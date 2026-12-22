@@ -48,7 +48,7 @@ SDD 開発では `requirements.md` / `spec.md` / `research.md` / `data-model.md`
 - **承認 UI 起点の運用フロー**: AI は `sdd-ui propose` で提案を積み、人間が UI 上で適用前後のゲート状態をプレビュー確認してから確定します。
 - **2 段ハイブリッド導入**: 決定論的な明示参照リンク（`sdd-ui adopt`）に続き、未結合ノードのみ AI が文脈推論で親候補を提案できます。
 - **多言語対応（英語 / 日本語 / 簡体字中国語）**: 初回表示はブラウザの言語設定から自動選択し、UI メニューから `EN / 日本語 / 中文` を即時切替できます（`?lang=en|ja|zh` 指定可）。CLI も日英中のアクション・出所表記を受理します。
-- **複数リポジトリ切替**: `sdd-ui ui --add-repo <path>` で 1 つの UI から複数プロジェクトを切り替え閲覧できます。
+- **複数リポジトリ切替**: `sdd-ui serve --add-repo <path>` で 1 つの UI から複数プロジェクトを切り替え閲覧できます。
 
 ## クイックスタート
 
@@ -58,33 +58,34 @@ Node.js 20 以上が必要です。
 
 ```bash
 # 既存の AI-DLC / Kiro / GitHub Spec Kit リポジトリ直下で実行するだけ
-# .sdd-ui/ を作らずに自動検出して単一 HTML ビューを出力・表示します
-npx sdd-ui view --open
+# .sdd-ui/ がなければゼロコンフィグ view、あれば serve を自動起動します
+npx sdd-ui
+
+# 対象ディレクトリを明示して単一 HTML で閲覧する場合
+npx sdd-ui view aidlc/spaces/default/intents/my-intent
 ```
 
 ### 継続運用（承認 UI・失効ゲート付き）
 
 ```bash
-# npx でそのまま実行（または npm i -g sdd-ui でグローバル導入）
+# グローバル導入（npx sdd-ui でもそのまま実行可能）
 npm i -g sdd-ui
 
-# Kiro / GitHub Spec Kit リポジトリへの導入
+# 1. サイドカー初期化
 sdd-ui init
 sdd-ui baseline set
-sdd-ui sdd sync .kiro/specs/my-feature   # または specs/001-my-feature
-sdd-ui adopt
-sdd-ui ui                                # 対話型の承認 UI を起動（http://127.0.0.1:8765/）
-sdd-ui view -o spec-dag.html             # サーバー不要の単一 HTML 閲覧ファイルを出力
-```
 
-AI-DLC の場合：
+# 2. 仕様ディレクトリの取り込み（AI-DLC / Kiro / Spec Kit を自動判別、曖昧時は --format 指定）
+sdd-ui sync aidlc/spaces/default/intents/my-intent
+# または: sdd-ui sync .kiro/specs/my-feature
+# または: sdd-ui sync specs/001-my-feature
 
-```bash
-sdd-ui init
-sdd-ui baseline set
-sdd-ui aidlc sync --record aidlc/spaces/default/intents/my-intent
+# 3. 決定論的な親候補推論 → 対話型の承認 UI を起動（http://127.0.0.1:8765/）
 sdd-ui adopt
-sdd-ui ui
+sdd-ui serve
+
+# サーバー不要の単一 HTML スナップショットだけ出力したい場合
+sdd-ui view -o spec-dag.html --no-open
 ```
 
 ゲート検査・整合度計測：
@@ -98,14 +99,13 @@ sdd-ui eval             # DAG非循環・下流結合率・最大Blast Radius比
 
 | コマンド | 説明 |
 |---|---|
+| `sdd-ui` | 自動起動（`.sdd-ui/` があれば `serve`、なければゼロコンフィグ `view`） |
+| `sdd-ui view [dir] [-o <path>] [--no-open]` | サーバー不要の単一 HTML ビューを出力して表示（複数候補時は対話選択／非 TTY 時は指定案内） |
+| `sdd-ui serve [--port 8765] [--no-open] [--add-repo <path>] [--allow-host <host[:port]>]` | 対話型のローカル承認 Web UI を起動（待ち受けは `127.0.0.1` 専用。Tailscale Serve やリバースプロキシ経由で開くときは `--allow-host` で許可） |
 | `sdd-ui init` | `.sdd-ui/` サイドカーおよび `.gitignore` / `.gitattributes` を初期化 |
-| `sdd-ui sdd sync <dir>` | Kiro / cc-sdd・GitHub Spec Kit 仕様ディレクトリを非侵襲取り込み |
-| `sdd-ui aidlc sync --record <dir>` | AI-DLC の intent ディレクトリを取り込み |
-| `sdd-ui sync` | 登録済み Markdown の変更を再読込し、失効状態を再計算 |
+| `sdd-ui sync [dir] [--format aidlc\|kiro\|speckit]` | AI-DLC / Kiro / Spec Kit ディレクトリを取り込み、または登録済み Markdown の変更を再同期 |
 | `sdd-ui adopt` | 明示参照から親リンク候補を決定論的に推論し提案を作成 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | AI 提案を作成（`approve`, `revalidate`, `rebind`, `replace`, `discard` および日・中表記対応） |
-| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 対話型のローカル承認 Web UI を起動（待ち受けは `127.0.0.1` 専用。Tailscale Serve やリバースプロキシ経由で開くときは、その `Host` を `--allow-host` で許可） |
-| `sdd-ui view [-o <path>] [--open]` | サーバー不要で開ける単一 HTML ビューを出力（`.sdd-ui/` 未初期化時は AI-DLC / Kiro / Spec Kit を自動検出してリポ無汚染で出力） |
 | `sdd-ui check [--strict] [--json]` | 失効・未承認を検査（`--strict` は未解消があれば終了コード 2） |
 | `sdd-ui eval [--json]` | 結合率・最大階層・単体成文率・最大 Blast Radius 比を出力 |
 | `sdd-ui context` | AI プロンプト向けに有効仕様と参照禁止（失効・破棄）一覧を出力 |

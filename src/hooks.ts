@@ -147,7 +147,7 @@ function handlePostToolUse(store: string, data: Record<string, unknown>): string
       `  ⚠ この変更により ${marks.length} 件のノードが失効しています: ${marks.map((m) => m.uid).join(", ")}`,
     );
     lines.push(
-      "  → `sdd-ui ui` または `sdd-ui check` で影響を確認し、再有効化・親付け替え・破棄を判断してください。",
+      "  → `sdd-ui serve` または `sdd-ui check` で影響を確認し、再有効化・親付け替え・破棄を判断してください。",
     );
   }
   return JSON.stringify({
@@ -173,7 +173,7 @@ function handleStop(store: string): string {
     lines.push(`● 未承認の提案ノードが ${proposed.length} 件あります: ${proposed.join(", ")}`);
   }
   if (lines.length > 0) {
-    lines.push("→ `sdd-ui ui` で差分と影響ツリーを確認し、承認・再有効化・破棄を行ってください。");
+    lines.push("→ `sdd-ui serve` で差分と影響ツリーを確認し、承認・再有効化・破棄を行ってください。");
     return JSON.stringify({ systemMessage: lines.join("\n") });
   }
   return "";

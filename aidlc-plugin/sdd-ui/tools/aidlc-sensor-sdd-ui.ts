@@ -140,7 +140,7 @@ export function main(argv: string[]): void {
     // write モードは作業を邪魔しないよう、失効と未承認提案の簡潔な通知のみ返す
     const concise = [...marks, ...reports.filter((line) => line.includes("未承認の提案"))];
     if (concise.length > 0) {
-      concise.push("→ `sdd-ui ui` で差分と影響ツリーを確認し、再有効化・親付け替え・破棄を判断してください。");
+      concise.push("→ `sdd-ui serve` で差分と影響ツリーを確認し、再有効化・親付け替え・破棄を判断してください。");
     }
     print({ pass: concise.length === 0, findings: concise, findings_count: concise.length });
     return;
@@ -153,7 +153,7 @@ export function main(argv: string[]): void {
     .map(reportLine);
   const findings = [...importReports, ...marks, ...blockingReports];
   if (parsed.gate_blocked) {
-    findings.push("ゲート遮断: 未処理の失効ノードまたは未承認提案が残っています。`sdd-ui ui` で確定してから再実行してください。");
+    findings.push("ゲート遮断: 未処理の失効ノードまたは未承認提案が残っています。`sdd-ui serve` で確定してから再実行してください。");
   }
   const pass = !parsed.gate_blocked;
   print({ pass, findings, findings_count: findings.length });

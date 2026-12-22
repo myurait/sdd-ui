@@ -120,7 +120,7 @@ test("static view escapes line separators and comment openers in embedded state"
     runCli(dir, ["doc", "add", "docs/spec.md"]);
     runCli(dir, ["sync"]);
     const out = path.join(dir, "view.html");
-    runCli(dir, ["view", "-o", out]);
+    runCli(dir, ["view", "--no-open", "-o", out]);
     const html = readFileSync(out, "utf8");
     const start = html.indexOf("window.SDD_UI_EMBEDDED = ");
     const end = html.indexOf("</script>", start);
@@ -258,7 +258,7 @@ test("UI server rejects malformed allowedHosts values and the CLI reports them",
         `value ${JSON.stringify(bad)}`,
       );
     }
-    const res = runCli(dir, ["ui", "--no-open", "--port", "0", "--allow-host", "https://bad.example"], { check: false });
+    const res = runCli(dir, ["serve", "--no-open", "--port", "0", "--allow-host", "https://bad.example"], { check: false });
     assert.equal(res.status, 1);
     assert.ok(res.stderr.includes("--allow-host"), res.stderr);
   });
