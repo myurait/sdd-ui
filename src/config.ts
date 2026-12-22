@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import yaml from "yaml";
 
@@ -57,17 +57,38 @@ export function saveConfig(store: string, config: StoreConfig): void {
   writeFileSync(path.join(store, CONFIG_FILE), text, "utf8");
 }
 
+export function realpathNearest(p: string): string {
+  const resolved = path.resolve(p);
+  const rest: string[] = [];
+  let cur = resolved;
+  for (;;) {
+    try {
+      return path.join(realpathSync(cur), ...rest);
+    } catch {
+      const parent = path.dirname(cur);
+      if (parent === cur) return resolved;
+      rest.unshift(path.basename(cur));
+      cur = parent;
+    }
+  }
+}
+
+export function isInsideRealPath(target: string, root: string): boolean {
+  const rel = path.relative(realpathNearest(root), realpathNearest(target));
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
 /**
  * Normalize a document path to a POSIX relative path within the repository root.
  * Rejects paths outside the repository or traversing with `..`.
  */
 export function normalizeDocumentPath(value: string, repo: string): string {
-  const repoResolved = path.resolve(repo);
+  const repoReal = realpathNearest(repo);
   let rel: string;
   if (path.isAbsolute(value)) {
-    const targetResolved = path.resolve(value);
-    rel = path.relative(repoResolved, targetResolved);
-    if (rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) {
+    const lexical = path.join(realpathNearest(path.dirname(value)), path.basename(value));
+    rel = path.relative(repoReal, lexical);
+    if (rel === "" || rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
       throw new SddUiError(`文書がリポジトリの外にあります: ${value}`);
     }
   } else {
@@ -81,6 +102,9 @@ export function normalizeDocumentPath(value: string, repo: string): string {
   const normalized = path.posix.normalize(posixRaw).replace(/\/+$/, "");
   if (!normalized || normalized === "." || normalized === ".." || normalized.startsWith("../")) {
     throw new SddUiError(`文書のパスが不正です: ${value}`);
+  }
+  if (!isInsideRealPath(path.join(repoReal, normalized), repoReal)) {
+    throw new SddUiError(`文書がリポジトリの外にあります: ${value}`);
   }
   return normalized;
 }

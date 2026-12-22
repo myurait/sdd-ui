@@ -11,7 +11,7 @@ import {
 import path from "node:path";
 import yaml from "yaml";
 
-import { checkSchema, loadConfig, type StoreConfig } from "./config.js";
+import { checkSchema, isInsideRealPath, loadConfig, type StoreConfig } from "./config.js";
 import { SddUiError } from "./errors.js";
 import { NODES_DIR, PROPOSALS_DIR } from "./init-store.js";
 import { appendJournal, recordedAt, type JournalParentEntry } from "./journal.js";
@@ -296,10 +296,7 @@ export class Provenance {
 
   insideRepo(docPath: string): boolean {
     if (!docPath) return false;
-    const repoResolved = path.resolve(this.repo);
-    const target = path.resolve(this.repo, docPath);
-    const rel = path.relative(repoResolved, target);
-    return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+    return isInsideRealPath(path.resolve(this.repo, docPath), this.repo);
   }
 
   documentText(docPath: string): string | null {

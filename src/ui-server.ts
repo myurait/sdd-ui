@@ -483,7 +483,7 @@ function readRequestBody(req: IncomingMessage): Promise<string> {
 
 function checkPostSecurity(req: IncomingMessage, res: ServerResponse, rawBody: string): boolean {
   const origin = String(req.headers.origin ?? "").trim();
-  const hostHdr = String(req.headers.host ?? "").trim();
+  const hostHdr = String(req.headers.host ?? "").trim().toLowerCase();
   if (origin) {
     let originHost = "";
     try {
@@ -559,8 +559,35 @@ export function createUiServer(opts: CreateUiServerOptions): {
     return { pid, store: found.store, repo: found.repo };
   };
 
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host || "127.0.0.1"}`);
+  const server = http.createServer((req, res) => {
+    handleRequest(req, res).catch((err: unknown) => {
+      if (!res.headersSent) {
+        sendJson(res, 500, { error: (err as Error).message });
+      } else {
+        res.destroy();
+      }
+    });
+  });
+
+  const allowedHosts = (): Set<string> => {
+    const addr = server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    return new Set([`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]);
+  };
+
+  const handleRequest = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const hostHdr = String(req.headers.host ?? "").trim().toLowerCase();
+    if (!allowedHosts().has(hostHdr)) {
+      sendJson(res, 403, { error: `ループバック以外の Host からの要求は拒否されました: ${hostHdr}` });
+      return;
+    }
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", "http://127.0.0.1");
+    } catch {
+      sendJson(res, 400, { error: "不正なリクエストURLです" });
+      return;
+    }
     const route = url.pathname.replace(/\/+$/, "") || "/";
 
     if (req.method === "GET") {
@@ -660,7 +687,7 @@ export function createUiServer(opts: CreateUiServerOptions): {
     }
 
     sendJson(res, 405, { error: "Method not allowed" });
-  });
+  };
 
   return { server, host };
 }
