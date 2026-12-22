@@ -555,6 +555,7 @@ const I18N = {
     toast_preview_cancel: "Preview cancelled",
     toast_synced: "Synced {n} item(s)",
     toast_sync_none: "No differences found in documents",
+    toast_err_sync: "Sync failed: {err}",
     search_zero: "0 hits",
     empty_body: "(empty)",
     selected_tag: "Selected",
@@ -683,6 +684,7 @@ const I18N = {
     toast_preview_cancel: "プレビューをキャンセルしました",
     toast_synced: "{n}件を同期しました",
     toast_sync_none: "文書との差分はありません",
+    toast_err_sync: "同期に失敗しました: {err}",
     search_zero: "0件",
     empty_body: "（本文なし）",
     selected_tag: "選択中",
@@ -811,6 +813,7 @@ const I18N = {
     toast_preview_cancel: "已取消预览",
     toast_synced: "已同步 {n} 项变更",
     toast_sync_none: "文档无差异",
+    toast_err_sync: "同步失败: {err}",
     search_zero: "0 项",
     empty_body: "（无正文）",
     selected_tag: "已选中",
@@ -1825,7 +1828,6 @@ function renderDocFlowTab(n) {
   const proj = computePreviewProjection();
 
   let html = `<div class="doc-bar"><select id="docFlowSelect">${docPaths.map(p => `<option value="${esc(p)}"${p === activeDocPath ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></div>`;
-  if (docMeta?.intro) html += `<div class="prose-ctx">${esc(docMeta.intro)}</div>`;
 
   html += docNodes.map(x => {
     const st = showAfter ? proj[x.uid].after : x.effective_status;
@@ -2358,7 +2360,7 @@ function simulateLocally(actions) {
     } else if (a.action === "replace") {
       const newUid = (a.new_uid || defaultReplaceUid(n)).trim();
       const newText = (a.text || n.text).trim();
-      const inheritedParents = (n.parents || []).filter(p => U[p.uid]?.effective_status === "active").map(p => ({ uid: p.uid, role: p.role || "前提" }));
+      const inheritedParents = (n.parents || []).filter(p => U[p.uid] && !["discarded", "invalidated"].includes(U[p.uid].effective_status)).map(p => ({ uid: p.uid, role: p.role || "前提" }));
       const newNode = {
         uid: newUid, kind: "spec", origin: n.origin || "整理", status: "active", effective_status: "active",
         text: newText, path: n.path, line: (n.line || 0) + 1, recorded_at: new Date().toISOString(),
@@ -2375,6 +2377,7 @@ function simulateLocally(actions) {
       n.discard = { reason: a.reason || "UIで破棄を確定", at: new Date().toISOString(), replaced_by: [], discarded_by: a.discarded_by || [] };
       discardedNow.push(n.uid);
     }
+    n.proposal = null;
   }
   state.nodes.forEach(n => n.children = []);
   state.nodes.forEach(n => n.parents.forEach(p => { if (U[p.uid]) U[p.uid].children.push(n.uid); }));
@@ -2432,6 +2435,8 @@ async function commitSelections() {
       renderAll(false);
       toast(isStaticDemo ? t("toast_demo_saved", { n: actions.length }) : t("toast_saved", { n: actions.length }));
     }
+  } catch (err) {
+    toast(t("toast_err_commit", { err: err?.message || String(err) }));
   } finally {
     isSaving = false;
     if (cBtn && prevC) cBtn.innerHTML = prevC;
@@ -2737,6 +2742,9 @@ document.addEventListener("click", async e => {
       const qParam = currentProject ? `?project=${encodeURIComponent(currentProject)}` : "";
       const res = await fetch(`/api/sync${qParam}`, { method: "POST" }); const d = await res.json();
       if (res.ok) { state = d.state; rebuildIndex(); renderAll(false); toast(d.synced.length ? t("toast_synced", { n: d.synced.length }) : t("toast_sync_none")); }
+      else toast(t("toast_err_sync", { err: d.error || `HTTP ${res.status}` }));
+    } catch (err) {
+      toast(t("toast_err_sync", { err: err?.message || String(err) }));
     } finally {
       btn.disabled = false;
       btn.innerHTML = prev;

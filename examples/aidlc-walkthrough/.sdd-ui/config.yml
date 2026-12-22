@@ -2,6 +2,6 @@ schema: 3
 tool_version: 0.1.0
 baseline_commit: null
 documents:
-- path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
-- path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
-- path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md
+  - path: aidlc/spaces/default/intents/01-notification-service/inception/requirements-analysis/requirements.md
+  - path: aidlc/spaces/default/intents/01-notification-service/inception/application-design/decisions.md
+  - path: aidlc/spaces/default/intents/01-notification-service/construction/dispatcher/functional-design/business-rules.md

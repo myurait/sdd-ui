@@ -1,0 +1,23 @@
+id: QA-rudpk39q
+kind: answer
+origin: 承認
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/application-design-questions.md
+  anchor: Q2
+parents:
+  - id: FR-4
+    role: 前提
+    hash: r7agw198I5001gqpGR5migOQ0W8yvsA3H47BZIcsZP0
+text: |-
+  【論点】: How should dense same-stage specifications be organized visually?
+  Context: Related to ADR-005 and FR-4. Real-world AI-DLC and Spec Kit projects often contain 15–40 nodes in a single stage.
+  A. Stack all nodes in a single tall vertical column per stage.
+  B. Partition each stage automatically into semantic sub-columns (`Root Specs → Q&A → Derived Specs`, `Stories → Requirements → Criteria`) or topological `depends on` waves (`Step 1..N`).
+
+  【決定・回答】
+  B
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/application-design-questions.md#Q2
+replaced_by: []
+baseline: false

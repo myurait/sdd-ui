@@ -52,16 +52,19 @@ SDD workflows generate rich Markdown artifacts (`requirements.md`, `spec.md`, `r
 
 ## Quickstart
 
-### Install
+### Install / Run (Node.js >= 20)
 
 ```bash
-# With uv (recommended)
-uv tool install sdd-ui
+# Run directly with npx (no global install required)
+npx sdd-ui --help
+
+# Or install globally
+npm i -g sdd-ui
 
 # Or from source
 git clone https://github.com/myurait/sdd-ui.git
 cd sdd-ui
-uv sync
+npm ci && npm run build
 ```
 
 ### Run on a Kiro or GitHub Spec Kit Repository
@@ -115,7 +118,7 @@ sdd-ui eval
 | `sdd-ui sync` | Re-read registered Markdown documents and recompute invalidations |
 | `sdd-ui adopt` | Infer deterministic parent candidates as UI proposals |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | Create an AI proposal (`approve`, `revalidate`, `rebind`, `replace`, `discard`; also accepts JA/ZH labels) |
-| `sdd-ui ui [--port 8765] [--add-repo <path>]` | Start the interactive local Approval Web UI (`127.0.0.1` only) |
+| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | Start the interactive local Approval Web UI (binds `127.0.0.1` only; `--allow-host` accepts an extra `Host` header such as a Tailscale Serve or reverse-proxy name) |
 | `sdd-ui view [-o <path>] [--open]` | Export a standalone single-file HTML view (`file://` ready, no server) |
 | `sdd-ui check [--strict] [--json]` | Inspect invalidations and pending proposals (exit 2 on `--strict` when blocked) |
 | `sdd-ui eval [--json]` | Output deterministic linkage, depth, self-containment, and blast-radius metrics |

@@ -6,14 +6,14 @@ location:
   path: specs/001-webhook-dispatcher/tasks.md
   anchor: T011
 parents:
-- id: US-3
-  role: 前提
-  hash: OwTZz69mxAyq8uqP3QabZttKHRwtfaYVYXMkBzU7zM0=
-- id: T010
-  role: 前提
-  hash: mDTS09cgRf22vpW8yO9-eY-IYUMUKOjfQaju4Vw5i6w=
-text: '[US3] Implement tenant-scoped delivery history query API (depends on T010)'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  - id: US-3
+    role: 前提
+    hash: 8mShoWnJuvUtEAa9JPqM2YjcjwLjKvjzB7djna1pvhQ
+  - id: T010
+    role: 前提
+    hash: F0p3X3RIHMHqWTplmmpw_j57s22g68ThlI_cfWp7i5Y
+text: "[US3] Implement tenant-scoped delivery history query API (depends on T010)"
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

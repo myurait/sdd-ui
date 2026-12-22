@@ -1,5 +1,5 @@
 ---
-id: ledger-gate
+id: sdd-ui-gate
 kind: deterministic
 command: bun {{HARNESS_DIR}}/tools/aidlc-sensor-sdd-ui.ts --mode gate
 default_severity: blocking
@@ -17,7 +17,7 @@ output_schema:
 timeout_seconds: 120
 ---
 
-# ledger-gate sensor (sdd-ui v0.3)
+# sdd-ui-gate sensor (sdd-ui v0.3)
 
 ゲート直前に `sdd-ui aidlc check --mode gate --json` を実行する。未処理の失効ノード（`invalidated`）または未承認の提案（`proposed`）が残っている場合は `pass: false` を返し、矛盾した仕様のまま後続ステージへ進むことを防ぐ。
 

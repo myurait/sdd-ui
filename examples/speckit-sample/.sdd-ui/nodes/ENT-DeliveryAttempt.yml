@@ -6,22 +6,18 @@ location:
   path: specs/001-webhook-dispatcher/data-model.md
   anchor: ENT-DeliveryAttempt
 parents:
-- id: FR-004
-  role: 前提
-  hash: 39mhBAdRtodYzvH9Q-3grDvqJ4LxUscrJXAxMn8jZDc=
-- id: FR-004b
-  role: 前提
-  hash: zJF-OY-kXgQzqge3ajmGCKofiYmAeHGKlXyXGau2Tyo=
-text: 'DeliveryAttempt
-
+  - id: FR-004
+    role: 前提
+    hash: Sy5pwVol0zFvnqFmdZFqvqwmhETRdWbSFjsnCdROB4g
+  - id: FR-004b
+    role: 前提
+    hash: bsfRobYKtK0Op4hPoFn3pPVBdSCGNVdS0N2yLLtMZiA
+text: |-
+  DeliveryAttempt
   Implements FR-004, FR-004b, FR-005, and FR-006.
-
-  - **Description**: Immutable execution record for a single outbound HTTP attempt
-  or deferred circuit-open event.
-
-  - **Key fields**: `id`, `event_id`, `endpoint_id`, `attempt_number`, `status`, `http_status`,
-  `latency_ms`, `response_snippet`, `next_retry_at`, `created_at`.'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  - **Description**: Immutable execution record for a single outbound HTTP attempt or deferred circuit-open event.
+  - **Key fields**: `id`, `event_id`, `endpoint_id`, `attempt_number`, `status`, `http_status`, `latency_ms`, `response_snippet`, `next_retry_at`, `created_at`.
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

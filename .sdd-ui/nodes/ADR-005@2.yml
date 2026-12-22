@@ -1,0 +1,29 @@
+id: ADR-005@2
+kind: spec
+origin: 整理
+status: active
+location:
+  path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/application-design/decisions.md
+  anchor: ADR-005
+parents:
+  - id: QA-rudpk39q
+    role: 前提
+    hash: ENWtfCj8SI1tYnHl53VyJWOXYSJ4eKT-VW-EbZ4w1B4
+  - id: FR-4
+    role: 前提
+    hash: r7agw198I5001gqpGR5migOQ0W8yvsA3H47BZIcsZP0
+  - id: FR-6
+    role: 前提
+    hash: 6lavA0zol03bGYYSeoTtA1Xi4UMwmhAGENX5Mk35O6s
+  - id: NFR-1
+    role: 前提
+    hash: BXvdbqf22VB_bxz3mgB6krOOiefDGtEOablI1W6OwL0
+text: |-
+  Self-Contained Single-File Canvas UI and Static Demo Export
+  Implements FR-4, FR-6, NFR-1, and Q4.
+
+  The Approval UI is delivered as a single self-contained HTML file (`canvas.html`) served over a loopback-only Node.js HTTP server (`node:http`, `127.0.0.1`). The exact same HTML file powers both live local sessions and static read-only/in-browser-simulation bundles exported for GitHub Pages (`scripts/build-pages-demo.mjs`), ensuring zero visual divergence between documentation demos and local usage.
+recorded_at: 2026-12-22T03:00:04Z
+verbatim_ref: ""
+replaced_by: []
+baseline: false

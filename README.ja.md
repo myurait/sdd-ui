@@ -52,9 +52,11 @@ SDD 開発では `requirements.md` / `spec.md` / `research.md` / `data-model.md`
 
 ## クイックスタート
 
+Node.js 20 以上が必要です。
+
 ```bash
-# インストール
-uv tool install sdd-ui
+# npx でそのまま実行（または npm i -g sdd-ui でグローバル導入）
+npm i -g sdd-ui
 
 # Kiro / GitHub Spec Kit リポジトリへの導入
 sdd-ui init
@@ -92,7 +94,7 @@ sdd-ui eval             # DAG非循環・下流結合率・最大Blast Radius比
 | `sdd-ui sync` | 登録済み Markdown の変更を再読込し、失効状態を再計算 |
 | `sdd-ui adopt` | 明示参照から親リンク候補を決定論的に推論し提案を作成 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | AI 提案を作成（`approve`, `revalidate`, `rebind`, `replace`, `discard` および日・中表記対応） |
-| `sdd-ui ui [--port 8765] [--add-repo <path>]` | 対話型のローカル承認 Web UI を起動（`127.0.0.1` 専用） |
+| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 対話型のローカル承認 Web UI を起動（待ち受けは `127.0.0.1` 専用。Tailscale Serve やリバースプロキシ経由で開くときは、その `Host` を `--allow-host` で許可） |
 | `sdd-ui view [-o <path>] [--open]` | サーバー不要で開ける単一 HTML ビューを出力（既定: `.sdd-ui/.view/index.html`） |
 | `sdd-ui check [--strict] [--json]` | 失効・未承認を検査（`--strict` は未解消があれば終了コード 2） |
 | `sdd-ui eval [--json]` | 結合率・最大階層・単体成文率・最大 Blast Radius 比を出力 |

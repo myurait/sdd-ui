@@ -52,16 +52,19 @@
 
 ## 快速开始
 
-### 安装
+### 安装 / 运行（需要 Node.js >= 20）
 
 ```bash
-# 使用 uv（推荐）
-uv tool install sdd-ui
+# 使用 npx 直接运行（无需全局安装）
+npx sdd-ui --help
 
-# 或从源码安装
+# 或全局安装
+npm i -g sdd-ui
+
+# 或从源码构建
 git clone https://github.com/myurait/sdd-ui.git
 cd sdd-ui
-uv sync
+npm ci && npm run build
 ```
 
 ### 在 Kiro 或 GitHub Spec Kit 仓库中使用
@@ -115,7 +118,7 @@ sdd-ui eval
 | `sdd-ui sync` | 重新读取已注册 Markdown 文档并重算失效状态 |
 | `sdd-ui adopt` | 基于显式引用确定性推断父节点候选并生成 UI 建议 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | 创建 AI 审批建议（支持 `approve`/`revalidate`/`rebind`/`replace`/`discard` 及中文/日文别名） |
-| `sdd-ui ui [--port 8765] [--add-repo <path>]` | 启动本地交互式审批 Web UI（仅监听 `127.0.0.1`） |
+| `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 启动本地交互式审批 Web UI（仅监听 `127.0.0.1`；通过 Tailscale Serve 或反向代理访问时，用 `--allow-host` 放行对应的 `Host`） |
 | `sdd-ui view [-o <path>] [--open]` | 导出无需服务器的单文件 HTML 视图（可直接 `file://` 打开） |
 | `sdd-ui check [--strict] [--json]` | 检查失效与待审批项（`--strict` 在阻断时返回退出码 2） |
 | `sdd-ui eval [--json]` | 输出关联率、最大层级、单条成文率与最大影响半径比 |

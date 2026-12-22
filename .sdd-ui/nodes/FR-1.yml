@@ -6,21 +6,16 @@ location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/inception/requirements-analysis/requirements.md
   anchor: FR-1
 parents:
-- id: QA-y0f5j04l
-  role: 前提
-  hash: JKskLcZWMHpA_voEPHIooNn5GdBAdnJeG9H61XBmf9A=
-text: 'Non-Invasive Sidecar Provenance Store
+  - id: QA-aw0va40n
+    role: 前提
+    hash: zIzKtZTHIrs9FYRSI3uki3SHeuZClvzNR7_drT0xy7s
+text: |-
+  Non-Invasive Sidecar Provenance Store
+  SDD-UI must store all dependency graphs, content hashes, approval histories, and AI proposals inside an isolated `.sdd-ui/` sidecar directory without inserting management comments, badges, or metadata into source Markdown specifications.
 
-  SDD-UI must store all dependency graphs, content hashes, approval histories, and
-  AI proposals inside an isolated `.sdd-ui/` sidecar directory without inserting management
-  comments, badges, or metadata into source Markdown specifications.
-
-
-  - Source specification documents remain 100% clean, portable Markdown owned by the
-  project''s SDD workflow.
-
-  - Every node links back to its source file path, stable anchor ID, and line span.'
-recorded_at: '2026-12-21T02:49:18Z'
-verbatim_ref: ''
+  - Source specification documents remain 100% clean, portable Markdown owned by the project's SDD workflow.
+  - Every node links back to its source file path, stable anchor ID, and line span.
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

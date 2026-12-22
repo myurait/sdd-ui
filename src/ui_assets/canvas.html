@@ -1,0 +1,2849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SDD-UI</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f6f8fa,#0d1117);
+  --surface:light-dark(#ffffff,#161b22);
+  --panel:light-dark(#eef1f6,#1c2128);
+  --ink:light-dark(#141821,#e6edf3);
+  --on:light-dark(#ffffff,#0d1117);
+  --sub:light-dark(#57606a,#8b949e);
+  --line:light-dark(#d0d7de,#30363d);
+  --active:light-dark(#2f3a4c,#b1bac4);
+  --active-bg:light-dark(#ffffff,#161b22);
+  --proposed:light-dark(#9a6700,#d29922);
+  --proposed-bg:light-dark(#fff8c5,#2e230d);
+  --invalidated:light-dark(#cf222e,#f85149);
+  --invalidated-bg:light-dark(#ffebe9,#36181a);
+  --discarded:light-dark(#6e7781,#8b949e);
+  --discarded-bg:light-dark(#eff2f5,#21262d);
+  --blue:light-dark(#0969da,#58a6ff);
+  --blue-bg:light-dark(#ddf4ff,#13263e);
+  --green:light-dark(#1a7f37,#3fb950);
+  --green-bg:light-dark(#dafbe1,#122b1b);
+  /* GitHub Split Diff palette */
+  --diff-del-bg:light-dark(#ffebe9,#3c1a1d);
+  --diff-del-num:light-dark(#ffd7d5,#4d2024);
+  --diff-del-word:light-dark(#ff818266,#f8514966);
+  --diff-add-bg:light-dark(#e6ffec,#142f1e);
+  --diff-add-num:light-dark(#ccffd8,#1b4229);
+  --diff-add-word:light-dark(#abf2bc,#2ea04366);
+  --diff-empty:light-dark(#f6f8fa,#161b22);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{width:100%;height:100%;margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.6 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden}
+
+/* Header */
+header{flex:none;width:100%;max-width:100%;background:var(--surface);border-bottom:1px solid var(--line);padding:9px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;z-index:8;overflow-x:clip}
+.h-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:16px;font-weight:800;letter-spacing:.04em;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.brand-mark{flex:none;display:block}
+.ver{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;color:var(--sub);background:var(--panel);padding:2px 7px;border-radius:5px;border:1px solid var(--line)}
+.h-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gate-badge{font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.gate-badge.blocked{background:var(--invalidated-bg);color:var(--invalidated)}
+.gate-badge.clear{background:var(--green-bg);color:var(--green)}
+.gate-badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn{font:inherit;font-size:12.5px;font-weight:500;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--panel)}
+.btn.blue{background:var(--blue-bg);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 40%,transparent);font-weight:600}
+.btn.blue:hover{background:color-mix(in srgb,var(--blue) 18%,var(--surface))}
+.btn.green{background:var(--green);color:var(--on);border-color:var(--green);font-weight:600}
+.btn.green:hover{opacity:.9}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+.btn.ghost:hover{background:var(--panel);color:var(--ink)}
+
+/* 2-Step AI Preview Ribbon */
+.preview-ribbon{background:var(--blue-bg);border-bottom:1.5px solid color-mix(in srgb,var(--blue) 45%,var(--line));padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;z-index:7}
+.preview-ribbon[hidden]{display:none}
+.pr-title{font-weight:700;font-size:13.5px;color:var(--blue);display:flex;align-items:center;gap:7px}
+.pr-summary{font-size:12.5px;color:var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pr-seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line));border-radius:7px;overflow:hidden;background:var(--surface)}
+.pr-seg button{font:inherit;font-size:12px;font-weight:600;border:0;background:transparent;color:var(--sub);padding:5px 11px;cursor:pointer}
+.pr-seg button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.pr-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pr-table-wrap{width:100%;max-height:210px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-top:4px}
+.pr-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.pr-table th,.pr-table td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.pr-table th{background:var(--panel);font-size:11.5px;color:var(--sub);position:sticky;top:0}
+.pr-table tr{cursor:pointer}
+.pr-table tbody tr:hover{background:var(--panel)}
+
+/* Toolbar */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;max-width:100%}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%}
+.tabs button{font:inherit;font-size:12.5px;background:none;border:0;border-bottom:2.5px solid transparent;color:var(--sub);padding:9px 11px 7px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--c);font-weight:600}
+.tabs .sw{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.tabs b{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--panel);color:var(--c)}
+.tool-right{margin-left:auto;display:flex;gap:6px 8px;align-items:center;padding:5px 0;flex-wrap:wrap;max-width:100%}
+.search-grp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--bg);overflow:hidden;max-width:100%}
+.search{font:inherit;font-size:12.5px;padding:5px 9px;border:0;background:transparent;color:var(--ink);width:155px;min-width:90px;outline:none}
+.search-cnt{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--sub);padding:0 5px;white-space:nowrap}
+.search-nav{font:inherit;font-size:11px;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 7px;cursor:pointer;line-height:1}
+.search-nav:hover{background:var(--panel)}
+.search-nav:disabled{opacity:.35;cursor:not-allowed}
+.nb.search-hit{box-shadow:inset calc(4px * var(--s)) 0 0 var(--c),0 0 0 2.5px color-mix(in srgb,var(--blue) 55%,transparent)}
+.zoom-grp{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.zoom-grp button{font:inherit;font-size:12px;border:0;background:var(--surface);color:var(--ink);padding:5px 9px;cursor:pointer}
+.zoom-grp button:hover{background:var(--panel)}
+
+/* Workspace & Graph */
+.workspace{flex:1;display:flex;width:100%;max-width:100vw;position:relative;overflow:hidden;overflow-x:clip}
+.canvas-wrap{flex:1;min-width:0;position:relative;overflow:hidden;overflow:clip;contain:layout paint;background:var(--panel);cursor:grab;user-select:none;touch-action:none}
+.canvas-wrap.panning{cursor:grabbing}
+.canvas-stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;--s:1}
+.edge-svg{display:block;pointer-events:none;overflow:visible;position:relative;z-index:1}
+.edge-svg-front{position:absolute;left:0;top:0;display:block;pointer-events:none;overflow:visible;z-index:3}
+.node-layer{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.legend-bar{position:absolute;left:14px;bottom:14px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11.5px;color:var(--sub);display:flex;gap:14px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:2}
+.legend-bar span{display:inline-flex;align-items:center;gap:5px}
+.node-card{position:absolute;pointer-events:auto;cursor:pointer;transition:opacity .12s}
+.node-card.dim{opacity:.34}
+.nb{width:100%;height:100%;border:1.5px solid var(--c);background:var(--cb);border-radius:calc(9px * var(--s));padding:calc(7px * var(--s)) calc(10px * var(--s)) calc(7px * var(--s)) calc(12px * var(--s));box-shadow:inset calc(4px * var(--s)) 0 0 var(--c),0 1px 3px rgba(0,0,0,.06);font-size:calc(12px * var(--s));line-height:1.45;color:var(--ink);overflow:hidden;transition:box-shadow .15s,border-color .15s,background .15s}
+.nb.idle{background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));box-shadow:inset calc(3px * var(--s)) 0 0 color-mix(in srgb,var(--c) 68%,transparent),0 1px 2px rgba(0,0,0,.04)}
+.nb.idle:hover{border-color:color-mix(in srgb,var(--c) 75%,var(--line));box-shadow:inset calc(3.5px * var(--s)) 0 0 var(--c),0 2px 6px rgba(0,0,0,.08)}
+.nb.chain-hi{background:var(--cb);border:1.7px solid var(--c);box-shadow:inset calc(4.5px * var(--s)) 0 0 var(--c),0 2px 7px rgba(0,0,0,.09)}
+.nb.discarded{border-style:dashed;opacity:.82}
+.nb.focus{background:var(--cb);border-width:2.5px;border-color:var(--c);box-shadow:inset calc(5px * var(--s)) 0 0 var(--c),0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 4px 12px rgba(0,0,0,.14)}
+.nb.preview-chg{box-shadow:inset calc(4px * var(--s)) 0 0 var(--c),0 0 0 2px color-mix(in srgb,var(--blue) 45%,transparent)}
+.nb-top{display:flex;align-items:center;justify-content:space-between;gap:calc(5px * var(--s));margin-bottom:calc(3px * var(--s))}
+.nb-id{font-family:"IBM Plex Mono",monospace;font-size:calc(11px * var(--s));font-weight:500;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-st{font-size:calc(10.5px * var(--s));font-weight:700;color:var(--c);white-space:nowrap}
+.nb-txt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nb-title{font-size:calc(12px * var(--s));font-weight:700;line-height:1.32;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nb-body{font-size:calc(11.5px * var(--s));line-height:1.35;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(2px * var(--s))}
+.title-box{font:600 14px/1.55 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.proj-select{font:inherit;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+path.edge{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .15s}
+path.edge.idle{opacity:.3;stroke-width:1.35}
+path.edge.dim{opacity:.07}
+path.edge.hot{stroke:var(--ink);stroke-width:2.3}
+path.edge.cause{stroke:var(--invalidated);stroke-width:2.4}
+path.edge.carry{stroke:var(--invalidated);stroke-width:1.8;stroke-dasharray:5 4}
+path.edge.feedback{stroke:var(--sub);stroke-width:1.7;stroke-dasharray:5 4}
+path.edge.feedback.hot{stroke:var(--ink);stroke-width:2.3}
+path.edge.rebind-new{stroke:var(--blue);stroke-width:2.4;stroke-dasharray:6 3}
+path.edge.rebind-new.idle{stroke:color-mix(in srgb,var(--blue) 58%,var(--line));stroke-width:1.35;opacity:.34}
+path.edge.front-direct{stroke-width:2.6;opacity:1}
+path.edge.rebind-old{stroke:var(--discarded);stroke-width:1.3;stroke-dasharray:3 4;opacity:.4}
+
+/* Resizable Sticky-Top Inspector Drawer */
+.resizer{width:6px;cursor:col-resize;background:transparent;position:relative;z-index:5;flex:none;margin-left:-3px}
+.resizer:hover,.resizer.dragging{background:color-mix(in srgb,var(--blue) 45%,transparent)}
+.resizer.hidden{display:none}
+aside.drawer{width:520px;min-width:320px;max-width:52vw;flex:none;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:4}
+aside.drawer.closed{width:0!important;min-width:0;border-left:0;display:none}
+
+/* Sticky Top Cluster inside Drawer: Status + Proposal + Actions NEVER scroll away */
+.d-sticky-top{flex:none;background:var(--surface);border-bottom:1.5px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.05);z-index:3}
+.d-head{padding:10px 14px 10px 16px;background:var(--cb);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:5px;position:relative}
+.d-head-row{display:flex;align-items:center;gap:7px;min-width:0;padding-right:28px}
+.st-pill{flex:none;font-size:12px;font-weight:700;color:var(--c);background:var(--surface);padding:2px 9px;border-radius:999px;border:1.5px solid var(--c);white-space:nowrap}
+.prop-pill{flex:none;font-size:11px;font-weight:700;color:var(--pc,var(--blue));background:color-mix(in srgb,var(--pc,var(--blue)) 13%,var(--surface));padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pc,var(--blue)) 44%,transparent);white-space:nowrap}
+.nb-prop{font-size:10px;font-weight:700;color:var(--pc,var(--blue));background:color-mix(in srgb,var(--pc,var(--blue)) 13%,var(--surface));padding:1px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pc,var(--blue)) 40%,transparent);white-space:nowrap;flex:none}
+.stage-pill{flex:none;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--sc,var(--sub)) 14%,var(--surface));color:var(--sc,var(--sub));border:1px solid color-mix(in srgb,var(--sc,var(--sub)) 32%,transparent);white-space:nowrap}
+.stage-box-hdr{position:absolute;font-size:calc(12.5px * var(--s));font-weight:700;color:var(--sc,var(--sub));background:color-mix(in srgb,var(--sc,var(--sub)) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--sc,var(--sub)) 32%,var(--line));border-radius:calc(7px * var(--s));padding:calc(5px * var(--s)) calc(11px * var(--s));display:flex;align-items:center;justify-content:space-between;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-box-hdr span{font-family:"IBM Plex Mono",monospace;font-size:calc(10.5px * var(--s));opacity:.85}
+.stage-col-hdr{position:absolute;font-size:calc(11px * var(--s));font-weight:600;color:var(--sub);background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--sc,var(--sub)) 28%,var(--line));padding:calc(3px * var(--s)) calc(6px * var(--s));display:flex;align-items:center;justify-content:space-between;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-col-hdr span{font-family:"IBM Plex Mono",monospace;font-size:calc(10px * var(--s));opacity:.8}
+@keyframes lspin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lspin .65s linear infinite;vertical-align:-2px;margin-right:5px}
+.d-uid-wrap{flex:none;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.d-uid{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--ink)}
+.hash-btn{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;line-height:1;padding:2px 4px;border:0;border-radius:4px;background:transparent;color:var(--sub);cursor:pointer;opacity:.75}
+.hash-btn:hover{opacity:1;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.d-loc{flex:1;min-width:0;overflow:hidden;display:flex;justify-content:flex-end;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--sub);mask-image:linear-gradient(to right,transparent 0,black 24px,black 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,black 24px,black 100%)}
+.d-loc-in{flex:none;white-space:nowrap;padding-left:24px}
+.d-title{font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink);padding-right:24px;word-break:break-word}
+.close-x{position:absolute;top:6px;right:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;font-weight:400;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;transition:background .12s,color .12s}
+.close-x:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.d-proposal{padding:10px 16px;background:var(--blue-bg);border-bottom:1px solid color-mix(in srgb,var(--blue) 28%,var(--line));font-size:12.5px;line-height:1.55}
+.d-prop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:5px}
+.d-prop-head strong{color:var(--blue);font-size:12.5px;white-space:nowrap}
+.d-prop-btns{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-left:auto}
+.adopt-btn{font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;border:1.5px solid var(--blue);background:var(--blue);color:var(--on);cursor:pointer;transition:opacity .12s,background .12s;white-space:nowrap}
+.adopt-btn:hover{opacity:.88}
+.adopt-btn.outline{background:var(--surface);color:var(--blue)}
+.adopt-btn.outline:hover{opacity:1;background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
+.adopt-btn.green{border-color:var(--green);background:var(--green);color:var(--on)}
+.adopt-btn.green.outline{background:var(--surface);color:var(--green)}
+.d-prop-chips{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;margin-left:6px}
+.prop-jump{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;border:1px solid color-mix(in srgb,var(--blue) 45%,var(--line));background:var(--surface);color:var(--blue);cursor:pointer}
+.prop-jump:hover{background:color-mix(in srgb,var(--blue) 14%,var(--surface))}
+.d-prop-reason{font-size:12px;line-height:1.45;color:var(--sub);margin-top:4px}
+.manual-toggle{font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--sub);cursor:pointer;white-space:nowrap}
+.manual-toggle:hover{color:var(--ink);background:var(--panel)}
+.manual-toggle[aria-expanded=true]{color:var(--ink);border-color:var(--ink);background:var(--panel)}
+.d-actions{padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.act-btns{display:flex;flex-wrap:wrap;gap:7px}
+.act-btn{flex:1 1 auto;min-width:0;white-space:nowrap;font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .12s}
+.act-btn:hover{background:var(--panel)}
+.act-btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+.rebind-inline{display:flex;align-items:center;gap:8px;font-size:12px;background:var(--bg);padding:6px 9px;border-radius:7px;border:1px solid var(--line)}
+.rebind-inline select{flex:1;font:inherit;font-size:12.5px;padding:4px 7px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.replace-draft{display:flex;flex-direction:column;gap:6px;background:var(--bg);padding:8px 10px;border-radius:7px;border:1px solid color-mix(in srgb,var(--blue) 45%,var(--line));font-size:12px}
+.replace-draft-row{display:flex;align-items:center;gap:8px}
+.replace-draft input{flex:1;font:12px/1.4 "IBM Plex Mono",monospace;padding:4px 7px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.replace-draft textarea{width:100%;min-height:76px;resize:vertical;font:12.5px/1.55 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;padding:6px 8px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.override-note{font-size:12px;line-height:1.5;color:var(--proposed);background:var(--proposed-bg);border:1px solid color-mix(in srgb,var(--proposed) 35%,transparent);border-radius:7px;padding:6px 10px}
+.d-subtabs{display:flex;gap:2px;padding:0 16px;background:var(--bg);border-top:1px solid var(--line);overflow-x:auto}
+.d-subtabs button{font:inherit;font-size:12px;font-weight:500;padding:7px 11px 6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--sub);cursor:pointer;white-space:nowrap}
+.d-subtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue);font-weight:700}
+
+/* Scrollable Rich Body below Sticky Top */
+.d-scroll{flex:1;overflow-y:auto;padding:14px 16px 24px}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.sec-row:first-child{margin-top:0}
+.sec-lbl{font-size:11.5px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0}
+
+/* Full Markdown Body Viewer */
+.md-body{font:14px/1.75 "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);word-break:break-word}
+.md-body h1,.md-body h2,.md-body h3,.md-body h4{margin:14px 0 6px;font-weight:700;line-height:1.4;color:var(--ink)}
+.md-body h1{font-size:17px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.md-body h2{font-size:15.5px}
+.md-body h3{font-size:14.5px}
+.md-body h4{font-size:13.5px;color:var(--sub)}
+.md-body p{margin:0 0 10px}
+.md-body p:last-child{margin-bottom:0}
+.md-body ul,.md-body ol{margin:4px 0 10px;padding-left:20px}
+.md-body li{margin:3px 0}
+.md-body li > ul,.md-body li > ol{margin:2px 0 4px}
+.md-body code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:4px;padding:1px 5px}
+.md-body pre{margin:8px 0 12px;padding:10px 12px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow-x:auto}
+.md-body pre code{background:none;border:0;padding:0;font-size:12px;line-height:1.55}
+.md-body blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid var(--blue);color:var(--sub);background:var(--bg);border-radius:0 6px 6px 0}
+.md-body hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.md-body table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:12.5px}
+.md-body th,.md-body td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.md-body th{background:var(--panel);font-weight:700}
+.md-body a{color:var(--blue);text-decoration:underline}
+.menu-wrap{position:relative}
+.menu-btn{width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;padding:0;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.menu-btn:hover{background:var(--panel)}
+.menu-pop{position:absolute;top:calc(100% + 6px);right:0;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:5px;z-index:40;display:flex;flex-direction:column;gap:2px}
+.menu-pop[hidden]{display:none}
+.menu-item{width:100%;text-align:left;font:inherit;font-size:12.5px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.menu-item:hover{background:var(--panel)}
+.menu-lang{padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu-lang-lbl{font-size:11px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.lang-seg{display:flex;gap:4px}
+.lang-seg button{flex:1;font:inherit;font-size:11.5px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lang-seg button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.meta-dl{display:grid;grid-template-columns:minmax(112px,auto) 1fr;gap:8px 12px;margin:4px 0 14px;font-size:12.5px}
+.meta-dl dt{color:var(--sub);font-weight:600}
+.meta-dl dd{margin:0;font-family:"IBM Plex Mono",monospace;word-break:break-all;color:var(--ink)}
+.j-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.j-row{font-size:12px;line-height:1.45;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg)}
+.j-row .j-top{display:flex;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--sub);margin-bottom:2px}
+
+/* GitHub-style Split / Unified Diff */
+.gh-diff{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px;background:var(--surface)}
+.gh-diff-head{padding:7px 11px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}
+.gh-diff-title{font-family:"IBM Plex Mono",monospace;font-weight:600;display:flex;align-items:center;gap:6px}
+.gh-cause{font-family:"IBM Plex Sans JP",sans-serif;font-size:11px;font-weight:700;color:var(--invalidated);background:var(--invalidated-bg);padding:1px 7px;border-radius:5px}
+.diff-mode{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.diff-mode button{font:inherit;font-size:11px;border:0;background:transparent;color:var(--sub);padding:2px 8px;cursor:pointer}
+.diff-mode button[aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:600}
+.gh-subhead{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:var(--bg);font-size:11px;font-weight:600;color:var(--sub)}
+.gh-subhead div{padding:4px 10px}
+.gh-subhead div:first-child{border-right:1px solid var(--line)}
+.diff-table{width:100%;border-collapse:collapse;table-layout:fixed;font:12.5px/1.6 "IBM Plex Mono","IBM Plex Sans JP",monospace}
+.diff-table td{vertical-align:top;padding:3px 7px;overflow-wrap:anywhere;white-space:pre-wrap}
+.diff-table td.ln{width:30px;text-align:right;color:var(--sub);user-select:none;font-size:11px;padding-right:6px;border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.diff-table td.sg{width:18px;text-align:center;user-select:none;font-weight:700;padding:3px 0}
+.pv-diff{display:flex;flex-direction:column}
+.pv-diff-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+.pv-diff-row:first-child{border-top:0}
+.pv-cell{padding:8px 11px;min-width:0;overflow-x:auto}
+.pv-cell.left{border-right:1px solid var(--line)}
+.pv-cell.eq{opacity:.76}
+.pv-cell.del{background:var(--diff-del-bg);border-left:3px solid var(--invalidated)}
+.pv-cell.add{background:var(--diff-add-bg);border-left:3px solid var(--green)}
+.pv-cell.emp{background:var(--diff-empty)}
+.pv-cell .md-body{font-size:12.5px;line-height:1.6}
+.pv-cell .md-body table{font-size:11.5px;margin:4px 0}
+.pv-cell .md-body p{margin:0 0 6px}
+.pv-cell .md-body p:last-child{margin-bottom:0}
+.diff-fold{border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:var(--bg)}
+.diff-fold:first-child{border-top:0}
+.diff-fold summary{list-style:none;cursor:pointer;text-align:center;font-size:11.5px;font-weight:600;color:var(--sub);padding:6px 10px;user-select:none;transition:background .12s,color .12s}
+.diff-fold summary::-webkit-details-marker{display:none}
+.diff-fold summary:hover{background:var(--panel);color:var(--ink)}
+.diff-fold[open] summary{border-bottom:1px dashed var(--line)}
+.diff-skip-row td{text-align:center;font-family:"IBM Plex Sans JP",sans-serif;font-size:11.5px;font-weight:600;color:var(--sub);background:var(--bg);padding:5px 10px;cursor:pointer;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);user-select:none}
+.diff-skip-row:hover td{background:var(--panel);color:var(--ink)}
+.diff-chunk-hidden{display:none}
+.diff-unchanged-note{padding:8px 12px;font-size:12px;color:var(--sub);background:var(--bg);border-bottom:1px solid var(--line)}
+.parent-preview-card{border:1px solid var(--line);border-left:3.5px solid var(--blue);border-radius:8px;padding:9px 12px;background:var(--bg);margin-bottom:8px;cursor:pointer;transition:background .12s;overflow:hidden}
+.parent-preview-card:hover{background:var(--panel)}
+.parent-preview-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:12px;min-width:0}
+.parent-preview-head .cst{flex:none;white-space:nowrap}
+.parent-preview-head strong{flex:none;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.parent-preview-title{flex:1;min-width:0;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.parent-preview-body{font-size:12.5px;line-height:1.55;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.diff-table td.mid-sep{border-right:1px solid var(--line)}
+.diff-table td.del{background:var(--diff-del-bg)}.diff-table td.del-ln{background:var(--diff-del-num);color:var(--invalidated)}
+.diff-table td.add{background:var(--diff-add-bg)}.diff-table td.add-ln{background:var(--diff-add-num);color:var(--green)}
+.diff-table td.emp{background:var(--diff-empty)}
+.diff-table del{background:var(--diff-del-word);color:inherit;text-decoration:none;border-radius:2px;padding:0 1px}
+.diff-table ins{background:var(--diff-add-word);color:inherit;text-decoration:none;border-radius:2px;padding:0 1px}
+.warn-box{padding:9px 11px;border-radius:8px;background:var(--invalidated-bg);border:1px solid color-mix(in srgb,var(--invalidated) 35%,transparent);font-size:12.5px;line-height:1.55;margin-bottom:10px}
+
+/* Document Flow View (integrated from Prototype C) */
+.doc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.doc-bar select{flex:1;font:inherit;font-size:12.5px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prose-ctx{font-size:12.5px;color:var(--sub);padding:6px 10px;border-left:2px solid var(--line);margin:8px 0;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:0 6px 6px 0;white-space:pre-wrap}
+.doc-clause{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:10px 12px;margin-bottom:9px;background:var(--cb);cursor:pointer;transition:box-shadow .12s}
+.doc-clause:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.doc-clause.cur{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--blue) 45%,transparent);border-color:var(--blue)}
+.doc-clause.discarded{border-style:dashed;opacity:.75}
+.doc-clause.discarded .dc-body{text-decoration:line-through;color:var(--sub)}
+.dc-top{display:flex;align-items:center;gap:7px;font-size:11.5px;margin-bottom:4px;flex-wrap:wrap}
+.dc-id{font-family:"IBM Plex Mono",monospace;font-weight:700}
+.dc-st{font-weight:700;color:var(--c)}
+.dc-cur-tag{font-size:10.5px;font-weight:700;background:var(--blue);color:var(--on);padding:1px 6px;border-radius:4px;margin-left:auto}
+.dc-warn{font-size:11.5px;font-weight:700;color:var(--invalidated);margin-bottom:4px}
+.dc-body{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* AI Context Pre */
+.ctx-pre{margin:0;white-space:pre-wrap;font:12px/1.65 "IBM Plex Mono","IBM Plex Sans JP",monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--ink)}
+
+/* Jump Chips & Meta */
+.chip{display:flex;align-items:center;gap:7px;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 9px;border-radius:7px;border:1px solid var(--line);border-left:3.5px solid var(--c);background:var(--bg);color:var(--ink);margin-bottom:5px;cursor:pointer}
+.chip:hover{background:var(--panel)}
+.chip .cid{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--sub);flex:none}
+.chip .cst{font-size:11px;font-weight:700;color:var(--c);flex:none}
+.chip .ctx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.meta{margin-top:14px;border-top:1px solid var(--line);padding-top:9px;font-size:12px;color:var(--sub)}
+details.meta dl{display:grid;grid-template-columns:6.5em 1fr;gap:3px 8px;margin:7px 0 0}
+details.meta dd{margin:0;font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere;color:var(--ink)}
+
+/* Bottom Dock */
+footer.dock{background:var(--ink);color:var(--on);padding:9px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;z-index:8}
+.dock-sum{font-size:13px;margin-right:auto}
+.dock-warn{color:#ffd166;font-size:12.5px}
+.dock-input{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:7px;border:1px solid color-mix(in srgb,var(--on) 30%,transparent);background:color-mix(in srgb,var(--on) 10%,transparent);color:var(--on);width:220px}
+.dock-input::placeholder{color:color-mix(in srgb,var(--on) 60%,transparent)}
+.dock-btn{font:inherit;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:7px;border:1px solid color-mix(in srgb,var(--on) 40%,transparent);background:transparent;color:var(--on);cursor:pointer}
+.dock-btn.commit{background:var(--on);color:var(--ink);border-color:var(--on)}
+.dock-btn:disabled{opacity:.4;cursor:not-allowed}
+.toast{position:fixed;right:20px;bottom:64px;background:var(--ink);color:var(--on);padding:10px 16px;border-radius:9px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:30;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media(max-width:920px){aside.drawer{position:fixed;right:0;top:0;bottom:0;width:min(520px,92vw)!important;max-width:92vw;box-shadow:-8px 0 28px rgba(0,0,0,.25);z-index:25}.resizer{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="h-left">
+      <h1><svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 5.5H9.5C11 5.5 11 12.5 12.5 12.5H13.5" stroke="var(--sub)" stroke-width="1.6" stroke-linecap="round"/><path d="M5 5.5H13.5" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.5" cy="5.5" r="2.2" fill="var(--ink)"/><circle cx="14.5" cy="5.5" r="2.2" fill="var(--blue)"/><circle cx="14.5" cy="12.5" r="2.2" fill="var(--sub)"/></svg><span>SDD-UI</span></h1>
+      <select class="proj-select" id="projectSelect" hidden data-i18n-title="project_switch_title" title="Switch project"></select>
+      <span class="gate-badge blocked" id="gateBadge"><i></i><span id="gateLabel" data-i18n="loading">Loading</span></span>
+    </div>
+    <div class="h-right">
+      <button class="btn blue" id="previewAiBtn" data-i18n="preview_ai_btn">Preview AI Proposals</button>
+      <button class="btn" id="syncBtn" hidden data-i18n="sync_btn" data-i18n-title="sync_btn_title" title="Sync changes from registered Markdown files into .sdd-ui/ (read-only on source docs)">Reload Docs</button>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" data-i18n-title="menu_title" title="Menu">☰</button>
+        <div class="menu-pop" id="menuPop" hidden role="menu">
+          <div class="menu-lang">
+            <div class="menu-lang-lbl" data-i18n="lang_label">Language</div>
+            <div class="lang-seg" role="group" aria-label="Language">
+              <button data-lang="en" aria-pressed="true">EN</button>
+              <button data-lang="ja" aria-pressed="false">日本語</button>
+              <button data-lang="zh" aria-pressed="false">中文</button>
+            </div>
+          </div>
+          <button class="menu-item" id="themeBtn" role="menuitem" data-i18n="theme_btn">Toggle Theme (Light / Dark)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Step 1 -> Step 2: AI Recommendation Preview Ribbon -->
+  <section class="preview-ribbon" id="previewRibbon" hidden>
+    <div class="pr-title" data-i18n="pr_title">AI Proposal Preview</div>
+    <div class="pr-summary" id="previewSummary"></div>
+    <div class="pr-seg" role="group" aria-label="Before/After toggle">
+      <button id="pvAfterBtn" aria-pressed="true" data-i18n="after">After</button>
+      <button id="pvBeforeBtn" aria-pressed="false" data-i18n="before">Before</button>
+    </div>
+    <div class="pr-actions">
+      <button class="btn" id="pvTableToggle" data-i18n="changes_list">Changes</button>
+      <button class="btn" id="pvCancelBtn" data-i18n="cancel">Cancel</button>
+      <button class="btn green" id="pvApproveBtn" data-i18n="approve_preview">Approve &amp; Commit Preview</button>
+    </div>
+    <div class="pr-table-wrap" id="pvTableWrap" hidden>
+      <table class="pr-table">
+        <thead><tr>
+          <th data-i18n="col_node">Node ID</th>
+          <th data-i18n="col_before">Before</th>
+          <th data-i18n="col_action">Action</th>
+          <th data-i18n="col_after">After</th>
+          <th data-i18n="col_summary">Summary</th>
+        </tr></thead>
+        <tbody id="pvTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs" id="laneTabs" role="tablist"></div>
+    <div class="tool-right">
+      <button class="btn" id="layoutBtn" hidden data-i18n-title="layout_title" title="Switch layout between Stage columns and Causal depth">Stage</button>
+      <button class="btn" id="propOnlyBtn" aria-pressed="false" data-i18n="has_proposal">Has Proposal</button>
+      <button class="btn" id="clusterBtn" aria-pressed="false" data-i18n="inv_cluster_only">Invalidated Only</button>
+      <div class="search-grp">
+        <input class="search" id="searchInput" type="search" data-i18n-placeholder="search_ph" placeholder="Search ID, title, body">
+        <span class="search-cnt" id="searchCount" hidden></span>
+      </div>
+      <div class="zoom-grp">
+        <button id="zoomOut" data-i18n-title="zoom_out" title="Zoom out">−</button>
+        <button id="zoom100" data-i18n-title="zoom_100" title="Reset zoom">100%</button>
+        <button id="zoomFit" data-i18n="zoom_fit" data-i18n-title="zoom_fit_title" title="Fit to screen">Fit</button>
+        <button id="zoomIn" data-i18n-title="zoom_in" title="Zoom in">＋</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-stage" id="canvasStage"></div>
+      <div class="legend-bar">
+        <span><svg width="24" height="8"><path d="M0 4H24" stroke="var(--invalidated)" stroke-width="2.4"/></svg><span data-i18n="leg_direct">Direct invalidation</span></span>
+        <span><svg width="24" height="8"><path d="M0 4H24" stroke="var(--invalidated)" stroke-width="1.8" stroke-dasharray="5 4"/></svg><span data-i18n="leg_cascade">Cascaded invalidation</span></span>
+        <span><svg width="24" height="8"><path d="M0 4H24" stroke="var(--sub)" stroke-width="1.8" stroke-dasharray="5 4"/></svg><span data-i18n="leg_feedback">Feedback / backflow</span></span>
+        <span><svg width="24" height="8"><path d="M0 4H24" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="6 3"/></svg><span data-i18n="leg_rebind">Rebind target</span></span>
+      </div>
+    </div>
+    <div class="resizer hidden" id="resizer" data-i18n-title="resize_title" title="Drag to resize panel"></div>
+    <aside class="drawer closed" id="drawer"></aside>
+  </div>
+
+  <footer class="dock">
+    <div class="dock-sum" id="dockSum" data-i18n="dock_idle">Select a node to inspect details and diffs.</div>
+    <input class="dock-input" id="reasonInput" data-i18n-placeholder="memo_ph" placeholder="Decision memo">
+    <button class="dock-btn" id="clearSelBtn" data-i18n="clear_sel">Clear</button>
+    <button class="dock-btn commit" id="commitBtn" disabled data-i18n="commit_btn">Commit Decisions</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const EMPTY_STATE = { name: "", gate_blocked: false, counts: {}, nodes: [], reports: [], documents: [], overrides: [] };
+
+const IS_SERVER = location.protocol.startsWith("http");
+const I18N = {
+  en: {
+    loading: "Loading",
+    project_switch_title: "Switch project",
+    preview_ai_btn: "Preview AI Proposals",
+    sync_btn: "Reload Docs",
+    sync_btn_title: "Read changes from registered Markdown files into .sdd-ui/ (source files are never modified)",
+    menu_title: "Menu",
+    lang_label: "Language",
+    theme_btn: "Toggle Theme (Light / Dark)",
+    pr_title: "AI Proposal Preview",
+    after: "After",
+    before: "Before",
+    changes_list: "Changes",
+    close_changes: "Hide changes",
+    changes_count: "Changes ({n})",
+    cancel: "Cancel",
+    approve_preview: "Approve & Commit Preview",
+    col_node: "Node ID", col_before: "Before", col_action: "Action", col_after: "After", col_summary: "Summary",
+    layout_title: "Toggle layout between Stage columns and Causal depth",
+    layout_stage: "View: Stage",
+    layout_causal: "View: Causal",
+    has_proposal: "Proposals",
+    inv_cluster_only: "Invalidated Only",
+    search_ph: "Search ID, title, body",
+    zoom_out: "Zoom out", zoom_100: "Reset zoom", zoom_fit: "Fit", zoom_fit_title: "Fit to screen", zoom_in: "Zoom in",
+    leg_direct: "Direct invalidation", leg_cascade: "Cascaded invalidation", leg_feedback: "Feedback / backflow", leg_rebind: "Rebind target",
+    resize_title: "Drag to resize panel",
+    dock_idle: "Select a node to inspect details and diffs.",
+    memo_ph: "Decision memo",
+    clear_sel: "Clear",
+    commit_btn: "Commit Decisions",
+    lane_all: "All", lane_invalidated: "Invalidated", lane_proposed: "Proposed", lane_active: "Active", lane_discarded: "Discarded",
+    st_active: "Active", st_proposed: "Proposed", st_invalidated: "Invalidated", st_discarded: "Discarded",
+    act_approve: "Approve", act_revalidate: "Revalidate", act_rebind: "Rebind", act_replace: "Replace", act_discard: "Discard", act_dismiss_proposal: "Dismiss",
+    badge_revalidate_s: "Revalidate", badge_revalidate_l: "Revalidate Proposal",
+    badge_replace_s: "Replace", badge_replace_l: "Replace Proposal",
+    badge_rebind_s: "Rebind", badge_rebind_l: "Rebind Proposal",
+    badge_discard_s: "Discard", badge_discard_l: "Discard Proposal",
+    badge_approve_s: "Approve", badge_approve_l: "Approval Proposal",
+    badge_generic_s: "Proposal", badge_generic_l: "AI Proposal",
+    orig_primary: "Primary", orig_organized: "Organized", orig_supplement: "Supplement", orig_approval: "Approval", orig_observed: "Observed", orig_pre: "Pre-import",
+    sub_other: "Other", sub_primary: "Primary Specs", sub_spec: "Specs", sub_qa: "Q&A", sub_derived: "Q&A Derived",
+    sub_stories: "Stories", sub_reqs: "Requirements", sub_criteria: "Criteria", sub_base: "Core / Shared",
+    diff_old_parent: "Old parent {p}", diff_prev_parent: "Previous parent body", diff_next_parent: "Successor {p}", diff_cur_parent: "Current parent body",
+    diff_no_text_change: "No textual diff in parent body (invalidated by revalidation or status change).",
+    diff_expand_sec: "⋯ Expand {n} unchanged section(s) ⋯",
+    diff_expand_lines: "⋯ Expand {n} unchanged line(s) ⋯",
+    diff_preview: "Preview",
+    tab_review_inv: "Invalidation & Diff", tab_review_disc: "Discard Record",
+    tab_detail: "Details", tab_docflow: "Source Doc", tab_meta: "Metadata",
+    btn_rebind_activate: "Set Parent & Activate", btn_approve_no_parent: "Approve without Parent", btn_reject_discard: "Reject / Discard",
+    btn_create_replace: "Draft Replacement", btn_discard_spec: "Discard Spec",
+    optional_tag: "(optional)", btn_dismiss: "Dismiss",
+    btn_approve: "Approve", btn_approve_next: "Approve & Next", btn_manual: "Manual ▾", btn_parent_or_discard: "Manual ▾",
+    unapproved_root: "Proposed · Root spec",
+    unapproved_root_hint: "Review the spec below. Click Approve to confirm as a root spec, or open Manual to link a parent or discard.",
+    inv_pick_action: "Choose a recovery action for this invalidated node",
+    spec_actions_lbl: "Actions for this spec",
+    btn_action_panel: "Actions ▾", btn_replace_discard: "Replace / Discard ▾",
+    rebind_target_lbl: "New parent:", discard_by_lbl: "Discarded by (optional):", none_opt: "(none)",
+    replace_uid_lbl: "New UID:", replace_uid_ph: "e.g. BR1.2", replace_body_ph: "Enter successor specification text",
+    replace_hint: "Committing discards {uid}; child nodes can then be rebound or discarded individually after diff review.",
+    override_note: "Differs from AI recommendation ({act}). Once committed, your decision becomes canonical and is passed to downstream AI runs.",
+    copy_link_title: "Copy link to this node", close: "Close",
+    sec_replace_prop: "Replace proposal for {uid} (Current vs Proposed)",
+    role_replace: "Replace", cause_replace: "Proposed Revision", cur_node: "Current {uid}", prop_node: "Proposed {uid}",
+    sec_inv_reason: "Invalidation reason: Parent (premise) diff",
+    direct_inv_warn: "<strong>Direct invalidation (review required)</strong>: Invalidated by a parent change. Compare against the parent diff below.",
+    cascade_inv_warn: "<strong>Cascaded invalidation (review required)</strong>: Propagated from upstream ({via}){root}. Review the root change and resolve top-down.",
+    cascade_root_suffix: " (root direct invalidation: {root})",
+    direct_inv_parent_tag: "Invalidated parent",
+    root_change_hdr: "Root change (impact on <code>{uid}</code>):",
+    sec_node_body_check: "This node's body (for audit)",
+    sec_discard_reason: "Discard reason", no_record: "Not recorded", discarded_at: "Discarded at:",
+    sec_successors: "Successor nodes · {n}", sec_discarded_by: "Discarded by · {n}",
+    sec_basic_meta: "Basic Metadata", meta_origin_kind: "Origin / Kind", meta_status: "Stored Status", meta_current: "current", meta_doc: "Document", meta_recorded: "Recorded At",
+    sec_parents: "Parents · {n}", no_parents: "No parents",
+    sec_prop_parents: "AI Suggested Parents · {n}", prop_tag: "Suggested",
+    sec_children: "Children · {n}",
+    sec_journal: "History · {n}", no_journal: "No history entries",
+    ai_ctx_summary: "AI Context (compiled active / forbidden spec list)",
+    sec_ai_replace_diff: "AI Proposed Body Replacement Diff",
+    cur_body: "Current body", ai_next_body: "AI proposed body",
+    sec_suggested_parents: "Suggested Parents · {n} (click to jump)", prop_parent_tag: "Suggested parent",
+    gate_after_ok: "After: Gate passes", gate_after_rem: "After: {inv} invalidated · {prop} proposed",
+    pr_target: "{n} target(s) · {breakdown}",
+    conn_err: "Connection error: {err}",
+    after_prefix: "After: ",
+    gate_blocked_lbl: "Gate Blocked · {inv} Invalidated / {prop} Proposed",
+    gate_ok_lbl: "Gate Passing",
+    warn_parent_reval: "To revalidate {uid}, parent {p} must also be revalidated",
+    warn_replace_empty: "Please enter replacement text for {uid}",
+    dock_selected: "Selected: <strong>{summary}</strong>",
+    toast_no_ai: "No nodes have pending AI proposals",
+    toast_preview_on: "Previewing {n} AI proposal(s). Review and click 'Approve & Commit Preview'.",
+    saving: "Saving…", loading_dots: "Loading…",
+    toast_err_commit: "Error: {err} (reloading latest state)",
+    toast_saved: "Committed {n} decision(s)",
+    err_no_server: "Cannot connect to server",
+    err_open_via_server: "Open via local server",
+    toast_fetch_err: "Failed to fetch state: {err}",
+    toast_link_copied: "Copied link to #{uid}",
+    toast_body_copied: "Copied body",
+    toast_body_selected: "Selected body",
+    toast_prop_selected: "Selected proposal for {uid}",
+    toast_prop_next: "Selected {prev} → jumped to {next}",
+    toast_prop_done: "Selected {prev} (no remaining unselected proposals)",
+    toast_preview_cancel: "Preview cancelled",
+    toast_synced: "Synced {n} item(s)",
+    toast_sync_none: "No differences found in documents",
+    toast_err_sync: "Sync failed: {err}",
+    search_zero: "0 hits",
+    empty_body: "(empty)",
+    selected_tag: "Selected",
+    doc_inv_warn: "⚠ Invalidated — cannot be used as active spec until resolved",
+    doc_prop_warn: "● Proposed — pending human approval",
+    md_source_lbl: "Markdown source · {path}",
+    unclassified: "Unclassified",
+    ctx_title: "# AI Spec Context · {mode}",
+    ctx_counts: "- Active: {a} / Invalidated: {i} / Proposed: {p} / Discarded: {d}",
+    ctx_overrides: "## Human Overrides of AI Recommendations",
+    ctx_forbidden_inv: "## DO NOT REFERENCE: Invalidated Nodes",
+    ctx_proposed: "## Pending Proposals",
+    ctx_active: "## Active Specifications & Decisions",
+    ctx_forbidden_disc: "## DO NOT REFERENCE: Discarded Nodes",
+    mode_now: "Current",
+    jump_to: "Jump to {uid}",
+    toast_demo_saved: "Applied {n} decision(s) in browser session",
+  },
+  ja: {
+    loading: "読込中",
+    project_switch_title: "表示するプロジェクトを切替",
+    preview_ai_btn: "AI推奨案をプレビュー",
+    sync_btn: "文書から再読込",
+    sync_btn_title: "【文書 → sdd-ui への取り込み】登録済みMarkdownの変更を読み取り、ノード本文と失効状態を最新化します（元文書への書き戻しは行いません）",
+    menu_title: "メニュー",
+    lang_label: "言語 / Language",
+    theme_btn: "テーマ切替（ライト / ダーク）",
+    pr_title: "AI推奨案プレビュー",
+    after: "適用後",
+    before: "適用前",
+    changes_list: "変更一覧",
+    close_changes: "変更一覧を閉じる",
+    changes_count: "変更一覧 {n}件",
+    cancel: "キャンセル",
+    approve_preview: "プレビューを承認して確定",
+    col_node: "ノードID", col_before: "変更前", col_action: "適用アクション", col_after: "適用後", col_summary: "概要",
+    layout_title: "グラフの列配置をステージ順と因果深さ順で切り替えます",
+    layout_stage: "表示: ステージ列",
+    layout_causal: "表示: 因果深さ",
+    has_proposal: "AI提案あり",
+    inv_cluster_only: "失効クラスタのみ",
+    search_ph: "ID・タイトル・本文を検索",
+    zoom_out: "縮小", zoom_100: "等倍表示", zoom_fit: "全体", zoom_fit_title: "全体表示", zoom_in: "拡大",
+    leg_direct: "直接の失効原因", leg_cascade: "連鎖失効", leg_feedback: "フィードバック（手戻り）", leg_rebind: "親付け替え先",
+    resize_title: "ドラッグでパネル幅を調整",
+    dock_idle: "ノードを選択して詳細と差分を確認できます。",
+    memo_ph: "確定メモ",
+    clear_sel: "選択解除",
+    commit_btn: "選択した判断を確定",
+    lane_all: "すべて", lane_invalidated: "失効", lane_proposed: "未承認", lane_active: "有効", lane_discarded: "破棄",
+    st_active: "有効", st_proposed: "未承認", st_invalidated: "失効", st_discarded: "破棄",
+    act_approve: "承認", act_revalidate: "再有効化", act_rebind: "親付け替え", act_replace: "差し替え", act_discard: "破棄", act_dismiss_proposal: "提案を却下",
+    badge_revalidate_s: "再有効化案", badge_revalidate_l: "再有効化提案",
+    badge_replace_s: "差し替え案", badge_replace_l: "差し替え提案",
+    badge_rebind_s: "親付け替え案", badge_rebind_l: "親付け替え提案",
+    badge_discard_s: "破棄案", badge_discard_l: "破棄提案",
+    badge_approve_s: "承認案", badge_approve_l: "承認提案",
+    badge_generic_s: "提案", badge_generic_l: "提案あり",
+    orig_primary: "一次回答", orig_organized: "整理", orig_supplement: "補完", orig_approval: "承認", orig_observed: "観測", orig_pre: "導入前",
+    sub_other: "その他", sub_primary: "起点仕様", sub_spec: "仕様", sub_qa: "Q&A", sub_derived: "Q&A派生仕様",
+    sub_stories: "ストーリー", sub_reqs: "要件", sub_criteria: "検証基準", sub_base: "基盤・共通",
+    diff_old_parent: "旧親 {p}", diff_prev_parent: "変更前の親本文", diff_next_parent: "後継 {p}", diff_cur_parent: "現在の親本文",
+    diff_no_text_change: "親本文に文字差分はありません（再有効化・状態変化による失効）。",
+    diff_expand_sec: "⋯ 未変更の {n} セクションを展開 ⋯",
+    diff_expand_lines: "⋯ 未変更の {n} 行を展開 ⋯",
+    diff_preview: "プレビュー",
+    tab_review_inv: "失効・差分", tab_review_disc: "破棄記録",
+    tab_detail: "詳細", tab_docflow: "原文で確認", tab_meta: "管理データ",
+    btn_rebind_activate: "親を設定して有効化", btn_approve_no_parent: "親なしで承認", btn_reject_discard: "却下・破棄",
+    btn_create_replace: "差し替え案を作成", btn_discard_spec: "この仕様を破棄",
+    optional_tag: "（任意）", btn_dismiss: "却下",
+    btn_approve: "承認", btn_approve_next: "承認して次へ", btn_manual: "手動 ▾", btn_parent_or_discard: "親指定・破棄 ▾",
+    unapproved_root: "未承認（起点仕様・親リンクなし）",
+    unapproved_root_hint: "下の本文を確認し、起点仕様として確定する場合は「承認」、親を紐づける場合は「親指定・破棄」を開いてください。",
+    inv_pick_action: "失効ノードの復旧操作を選択してください",
+    spec_actions_lbl: "この仕様への操作",
+    btn_action_panel: "操作パネル ▾", btn_replace_discard: "差し替え・破棄 ▾",
+    rebind_target_lbl: "付け替え先の親:", discard_by_lbl: "破棄の根拠（任意）:", none_opt: "（指定なし）",
+    replace_uid_lbl: "後継ID:", replace_uid_ph: "例: BR1.2", replace_body_ph: "後継仕様の本文を入力",
+    replace_hint: "確定すると旧ノード {uid} は破棄され、子ノードは新親との差分確認後に1件ずつ付け替えまたは破棄できます。",
+    override_note: "AI推奨「{act}」と異なる判断です。確定後はこの判断が正として記録され、後続AIへ引き継がれます。",
+    copy_link_title: "このノードへのリンクをコピー", close: "閉じる",
+    sec_replace_prop: "このノードへの差し替え提案（{uid}：現在本文 vs 提案後継本文）",
+    role_replace: "差し替え案", cause_replace: "このノードの変更案", cur_node: "現在の {uid}", prop_node: "提案後の {uid}",
+    sec_inv_reason: "失効の理由：親ノード（前提）の変更差分",
+    direct_inv_warn: "<strong>直接失効（要判断）</strong>: 親ノードの変更により失効しています。親の変更内容と照合して判断してください。",
+    cascade_inv_warn: "<strong>連鎖失効（要判断）</strong>: 上位の失効（{via}）が波及しています{root}。大元の変更差分を確認し、上位とあわせて判断してください。",
+    cascade_root_suffix: "（大元の直接失効: {root}）",
+    direct_inv_parent_tag: "直上の失効親",
+    root_change_hdr: "大元の変更（<code>{uid}</code> への影響）:",
+    sec_node_body_check: "このノードの本文（照合用）",
+    sec_discard_reason: "破棄理由", no_record: "記録なし", discarded_at: "破棄時刻:",
+    sec_successors: "後継ノード · {n}件", sec_discarded_by: "破棄の根拠ノード · {n}件",
+    sec_basic_meta: "基本メタデータ", meta_origin_kind: "出所 / 種別", meta_status: "永続状態", meta_current: "現在", meta_doc: "文書", meta_recorded: "記録時刻",
+    sec_parents: "親ノード · {n}件", no_parents: "親なし",
+    sec_prop_parents: "AI提案の親候補 · {n}件", prop_tag: "提案",
+    sec_children: "子ノード · {n}件",
+    sec_journal: "履歴ログ · {n}件", no_journal: "履歴はありません",
+    ai_ctx_summary: "AIコンテキスト（AIへ渡される仕様一覧）",
+    sec_ai_replace_diff: "AI提案の本文差し替え差分",
+    cur_body: "現在の本文", ai_next_body: "AI提案の後継本文",
+    sec_suggested_parents: "提案された親ノード · {n}件（クリックで移動）", prop_parent_tag: "提案親",
+    gate_after_ok: "適用後: ゲート通過可能", gate_after_rem: "適用後: 残り 失効{inv} · 提案{prop}",
+    pr_target: "対象 {n}件 · {breakdown}",
+    conn_err: "接続エラー: {err}",
+    after_prefix: "適用後: ",
+    gate_blocked_lbl: "ゲート遮断 · 失効 {inv} / 未承認 {prop}",
+    gate_ok_lbl: "ゲート通過可能",
+    warn_parent_reval: "{uid} を再有効化するには親 {p} も再有効化が必要です",
+    warn_replace_empty: "{uid} の後継仕様本文を入力してください",
+    dock_selected: "選択中: <strong>{summary}</strong>",
+    toast_no_ai: "AI推奨案の対象ノードはありません",
+    toast_preview_on: "AI推奨案 {n}件をプレビュー表示中。確認のうえ「プレビューを承認して確定」を押してください。",
+    saving: "保存中…", loading_dots: "読込中…",
+    toast_err_commit: "エラー: {err}（最新状態を再読込します）",
+    toast_saved: "{n} 件の判断を承認・保存しました",
+    err_no_server: "サーバーに接続できません",
+    err_open_via_server: "ローカルサーバー経由で開いてください",
+    toast_fetch_err: "状態取得エラー: {err}",
+    toast_link_copied: "#{uid} へのリンクをコピーしました",
+    toast_body_copied: "本文をコピーしました",
+    toast_body_selected: "本文を選択しました",
+    toast_prop_selected: "{uid} の提案を選択しました",
+    toast_prop_next: "{prev} を承認選択 → 次の {next} へ移動",
+    toast_prop_done: "{prev} を承認選択しました（残りの未選択提案はありません）",
+    toast_preview_cancel: "プレビューをキャンセルしました",
+    toast_synced: "{n}件を同期しました",
+    toast_sync_none: "文書との差分はありません",
+    toast_err_sync: "同期に失敗しました: {err}",
+    search_zero: "0件",
+    empty_body: "（本文なし）",
+    selected_tag: "選択中",
+    doc_inv_warn: "⚠ 失効済み — 前提変更により正の仕様として使用不可",
+    doc_prop_warn: "● 未承認仮説 — ユーザー承認前は確定仕様ではありません",
+    md_source_lbl: "Markdown原文 · {path}",
+    unclassified: "未分類",
+    ctx_title: "# AI向け仕様コンテキスト · {mode}",
+    ctx_counts: "- 有効: {a}件 / 失効: {i}件 / 未承認提案: {p}件 / 破棄: {d}件",
+    ctx_overrides: "## AI推奨と異なるユーザー確定判断",
+    ctx_forbidden_inv: "## 参照禁止：失効済みノード",
+    ctx_proposed: "## 未承認の提案",
+    ctx_active: "## 有効な仕様・決定",
+    ctx_forbidden_disc: "## 参照禁止：破棄済みノード",
+    mode_now: "現在",
+    jump_to: "{uid} へ移動",
+    toast_demo_saved: "{n} 件の判断をブラウザ上に反映しました",
+  },
+  zh: {
+    loading: "加载中",
+    project_switch_title: "切换项目",
+    preview_ai_btn: "预览 AI 建议",
+    sync_btn: "从文档重载",
+    sync_btn_title: "从已注册的 Markdown 文件读取变更并更新 .sdd-ui/（不会修改源文档）",
+    menu_title: "菜单",
+    lang_label: "语言 / Language",
+    theme_btn: "切换主题（浅色 / 深色）",
+    pr_title: "AI 建议预览",
+    after: "应用后",
+    before: "应用前",
+    changes_list: "变更列表",
+    close_changes: "收起变更列表",
+    changes_count: "变更列表 ({n})",
+    cancel: "取消",
+    approve_preview: "批准并提交预览",
+    col_node: "节点 ID", col_before: "变更前", col_action: "操作", col_after: "变更后", col_summary: "摘要",
+    layout_title: "在阶段列视图与因果深度视图之间切换",
+    layout_stage: "视图: 阶段列",
+    layout_causal: "视图: 因果深度",
+    has_proposal: "含 AI 建议",
+    inv_cluster_only: "仅失效簇",
+    search_ph: "搜索 ID、标题、正文",
+    zoom_out: "缩小", zoom_100: "重置缩放", zoom_fit: "适应屏幕", zoom_fit_title: "适应画布", zoom_in: "放大",
+    leg_direct: "直接失效原因", leg_cascade: "级联失效", leg_feedback: "反馈 / 回流", leg_rebind: "重绑父节点",
+    resize_title: "拖动调整面板宽度",
+    dock_idle: "选择一个节点以查看详情与差异。",
+    memo_ph: "审批备注",
+    clear_sel: "清除选择",
+    commit_btn: "提交所选决定",
+    lane_all: "全部", lane_invalidated: "已失效", lane_proposed: "待审批", lane_active: "有效", lane_discarded: "已废弃",
+    st_active: "有效", st_proposed: "待审批", st_invalidated: "已失效", st_discarded: "已废弃",
+    act_approve: "批准", act_revalidate: "重新生效", act_rebind: "重绑父节点", act_replace: "替换", act_discard: "废弃", act_dismiss_proposal: "驳回建议",
+    badge_revalidate_s: "重生效案", badge_revalidate_l: "重新生效建议",
+    badge_replace_s: "替换案", badge_replace_l: "替换建议",
+    badge_rebind_s: "重绑案", badge_rebind_l: "重绑父节点建议",
+    badge_discard_s: "废弃案", badge_discard_l: "废弃建议",
+    badge_approve_s: "批准案", badge_approve_l: "批准建议",
+    badge_generic_s: "建议", badge_generic_l: "AI 建议",
+    orig_primary: "原始回答", orig_organized: "整理", orig_supplement: "补充", orig_approval: "批准", orig_observed: "观测", orig_pre: "导入前",
+    sub_other: "其他", sub_primary: "起点规范", sub_spec: "规范", sub_qa: "Q&A", sub_derived: "Q&A 派生规范",
+    sub_stories: "用户故事", sub_reqs: "功能需求", sub_criteria: "验收标准", sub_base: "基础 / 公共",
+    diff_old_parent: "旧父节点 {p}", diff_prev_parent: "变更前父节点正文", diff_next_parent: "后继 {p}", diff_cur_parent: "当前父节点正文",
+    diff_no_text_change: "父节点正文无文本差异（由重新生效或状态变更触发失效）。",
+    diff_expand_sec: "⋯ 展开 {n} 个未变更区块 ⋯",
+    diff_expand_lines: "⋯ 展开 {n} 行未变更内容 ⋯",
+    diff_preview: "预览",
+    tab_review_inv: "失效与差异", tab_review_disc: "废弃记录",
+    tab_detail: "详情", tab_docflow: "查看原文", tab_meta: "元数据",
+    btn_rebind_activate: "指定父节点并生效", btn_approve_no_parent: "无父节点直接批准", btn_reject_discard: "驳回并废弃",
+    btn_create_replace: "起草替换方案", btn_discard_spec: "废弃此规范",
+    optional_tag: "（可选）", btn_dismiss: "驳回",
+    btn_approve: "批准", btn_approve_next: "批准并下一个", btn_manual: "手动 ▾", btn_parent_or_discard: "手动 ▾",
+    unapproved_root: "待审批 · 起点规范",
+    unapproved_root_hint: "请审阅下方正文：确认作为起点规范请点「批准」，需关联上游父节点或废弃请展开「手动」。",
+    inv_pick_action: "请为该失效节点选择恢复操作",
+    spec_actions_lbl: "对此规范的操作",
+    btn_action_panel: "操作面板 ▾", btn_replace_discard: "替换 / 废弃 ▾",
+    rebind_target_lbl: "新父节点:", discard_by_lbl: "废弃依据（可选）:", none_opt: "（未指定）",
+    replace_uid_lbl: "新节点 ID:", replace_uid_ph: "例如: BR1.2", replace_body_ph: "输入替换后的规范正文",
+    replace_hint: "提交后将废弃旧节点 {uid}，各子节点可在对比新父节点差异后逐一重绑或废弃。",
+    override_note: "与 AI 建议（{act}）不同。提交后将以您的决定为准并传递给后续 AI 执行。",
+    copy_link_title: "复制此节点链接", close: "关闭",
+    sec_replace_prop: "对此节点的替换建议（{uid}：当前正文 vs 建议正文）",
+    role_replace: "替换案", cause_replace: "节点修订建议", cur_node: "当前 {uid}", prop_node: "建议 {uid}",
+    sec_inv_reason: "失效原因：父节点（前提）变更差异",
+    direct_inv_warn: "<strong>直接失效（需审批）</strong>：上游父节点已变更。请对照下方父节点差异做出判断。",
+    cascade_inv_warn: "<strong>级联失效（需审批）</strong>：由上游失效（{via}）传导而来{root}。请核对根源变更并自上而下处理。",
+    cascade_root_suffix: "（根源直接失效: {root}）",
+    direct_inv_parent_tag: "直接失效父节点",
+    root_change_hdr: "根源变更（对 <code>{uid}</code> 的影响）:",
+    sec_node_body_check: "本节点正文（核对用）",
+    sec_discard_reason: "废弃原因", no_record: "未记录", discarded_at: "废弃时间:",
+    sec_successors: "后继节点 · {n}", sec_discarded_by: "废弃依据节点 · {n}",
+    sec_basic_meta: "基础元数据", meta_origin_kind: "来源 / 类型", meta_status: "持久状态", meta_current: "当前", meta_doc: "文档", meta_recorded: "记录时间",
+    sec_parents: "父节点 · {n}", no_parents: "无父节点",
+    sec_prop_parents: "AI 建议父节点 · {n}", prop_tag: "建议",
+    sec_children: "子节点 · {n}",
+    sec_journal: "变更历史 · {n}", no_journal: "暂无历史记录",
+    ai_ctx_summary: "AI 上下文（传递给 AI 的规范清单）",
+    sec_ai_replace_diff: "AI 建议的正文替换差异",
+    cur_body: "当前正文", ai_next_body: "AI 建议正文",
+    sec_suggested_parents: "建议的父节点 · {n}（点击跳转）", prop_parent_tag: "建议父节点",
+    gate_after_ok: "应用后：门禁通过", gate_after_rem: "应用后：剩余 失效 {inv} · 待批 {prop}",
+    pr_target: "共 {n} 项 · {breakdown}",
+    conn_err: "连接错误: {err}",
+    after_prefix: "应用后: ",
+    gate_blocked_lbl: "门禁阻断 · 失效 {inv} / 待审批 {prop}",
+    gate_ok_lbl: "门禁通过",
+    warn_parent_reval: "重新生效 {uid} 前，必须先重新生效父节点 {p}",
+    warn_replace_empty: "请输入 {uid} 的替换规范正文",
+    dock_selected: "已选择: <strong>{summary}</strong>",
+    toast_no_ai: "没有待处理的 AI 建议节点",
+    toast_preview_on: "正在预览 {n} 项 AI 建议。核对后请点击「批准并提交预览」。",
+    saving: "保存中…", loading_dots: "加载中…",
+    toast_err_commit: "错误: {err}（正在重新加载最新状态）",
+    toast_saved: "已批准并保存 {n} 项决定",
+    err_no_server: "无法连接到服务器",
+    err_open_via_server: "请通过本地服务器打开",
+    toast_fetch_err: "获取状态失败: {err}",
+    toast_link_copied: "已复制 #{uid} 链接",
+    toast_body_copied: "已复制正文",
+    toast_body_selected: "已选中正文",
+    toast_prop_selected: "已选择 {uid} 的建议",
+    toast_prop_next: "已选择 {prev} → 跳转至 {next}",
+    toast_prop_done: "已选择 {prev}（无更多未选建议）",
+    toast_preview_cancel: "已取消预览",
+    toast_synced: "已同步 {n} 项变更",
+    toast_sync_none: "文档无差异",
+    toast_err_sync: "同步失败: {err}",
+    search_zero: "0 项",
+    empty_body: "（无正文）",
+    selected_tag: "已选中",
+    doc_inv_warn: "⚠ 已失效 — 上游前提已变，恢复前不可作为有效规范使用",
+    doc_prop_warn: "● 待审批假设 — 人工批准前尚未正式生效",
+    md_source_lbl: "Markdown 原文 · {path}",
+    unclassified: "未分类",
+    ctx_title: "# AI 规范上下文 · {mode}",
+    ctx_counts: "- 有效: {a} / 失效: {i} / 待审批: {p} / 废弃: {d}",
+    ctx_overrides: "## 人工覆盖 AI 建议的决定",
+    ctx_forbidden_inv: "## 禁止引用：已失效节点",
+    ctx_proposed: "## 待审批建议",
+    ctx_active: "## 有效规范与决策",
+    ctx_forbidden_disc: "## 禁止引用：已废弃节点",
+    mode_now: "当前",
+    jump_to: "跳转至 {uid}",
+    toast_demo_saved: "已在浏览器会话中应用 {n} 项决定",
+  }
+};
+function detectInitialLang() {
+  try {
+    const p = new URLSearchParams(location.search).get("lang");
+    if (p && I18N[p]) return p;
+    const saved = localStorage.getItem("sdd-ui-lang");
+    if (saved && I18N[saved]) return saved;
+    const langs = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || ""];
+    for (const raw of langs) {
+      const code = String(raw || "").toLowerCase();
+      if (code.startsWith("ja")) return "ja";
+      if (code.startsWith("zh")) return "zh";
+      if (code.startsWith("en")) return "en";
+    }
+  } catch {}
+  return "en";
+}
+let currentLang = detectInitialLang();
+function t(key, vars = {}) {
+  const dict = I18N[currentLang] || I18N.en;
+  let msg = dict[key] ?? I18N.en[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) msg = msg.replaceAll(`{${k}}`, String(v));
+  return msg;
+}
+function stLabel(st) { return t("st_" + st) || st; }
+function actLabel(act) { return t("act_" + act) || act; }
+function originLabel(orig) {
+  const map = { "一次回答":"orig_primary", "primary":"orig_primary", "原始回答":"orig_primary", "整理":"orig_organized", "organized":"orig_organized", "補完":"orig_supplement", "supplement":"orig_supplement", "补充":"orig_supplement", "承認":"orig_approval", "approval":"orig_approval", "批准":"orig_approval", "観測":"orig_observed", "observed":"orig_observed", "观测":"orig_observed" };
+  return t(map[orig] || "orig_pre");
+}
+function applyStaticI18n() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === currentLang)));
+}
+const LANES = [
+  { key:"all", i18n:"lane_all", c:"--ink" },
+  { key:"invalidated", i18n:"lane_invalidated", c:"--invalidated" },
+  { key:"proposed", i18n:"lane_proposed", c:"--proposed" },
+  { key:"active", i18n:"lane_active", c:"--active" },
+  { key:"discarded", i18n:"lane_discarded", c:"--discarded" }
+];
+const ST_COL = { active:"--active", proposed:"--proposed", invalidated:"--invalidated", discarded:"--discarded" };
+const AI_TO_ACT = {
+  "承認":"approve", "再有効化":"revalidate", "親付け替え":"rebind", "差し替え":"replace", "破棄":"discard",
+  "approve":"approve", "revalidate":"revalidate", "rebind":"rebind", "replace":"replace", "discard":"discard",
+  "批准":"approve", "重新生效":"revalidate", "重绑":"rebind", "重绑父节点":"rebind", "替换":"replace", "废弃":"discard"
+};
+
+let state = structuredClone(EMPTY_STATE);
+let U = {};
+let lane = "all", query = "", focus = null, clusterOnly = false, propOnly = false;
+let searchHits = [], searchIdx = -1;
+let layoutMode = "auto"; // "auto" | "stage" | "causal"
+let stageColsMeta = [];  // [{ x, y, w, label, color, count }]
+let stageBoxesMeta = []; // [{ x, y, w, h, label, color, count, dividers }]
+let isSaving = false;
+let loadError = "";
+
+const AIDLC_STAGES = [
+  { key: "intent-capture", label: "intent-capture", short: "intent-capture", color: "#6e7781" },
+  { key: "market-research", label: "market-research", short: "market-research", color: "#6e7781" },
+  { key: "feasibility", label: "feasibility", short: "feasibility", color: "#6e7781" },
+  { key: "scope-definition", label: "scope-definition", short: "scope-definition", color: "#6e7781" },
+  { key: "approval-handoff", label: "approval-handoff", short: "approval-handoff", color: "#6e7781" },
+  { key: "reverse-engineering", label: "reverse-engineering", short: "reverse-engineering", color: "#6e7781" },
+  { key: "practices-discovery", label: "practices-discovery", short: "practices-discovery", color: "#6e7781" },
+  { key: "requirements-analysis", label: "requirements-analysis", short: "requirements-analysis", color: "#0969da" },
+  { key: "requirements", label: "requirements", short: "requirements", color: "#0969da" },
+  { key: "user-stories", label: "user-stories", short: "user-stories", color: "#0969da" },
+  { key: "domain-design", label: "domain-design", short: "domain-design", color: "#8250df" },
+  { key: "application-design", label: "application-design", short: "application-design", color: "#8250df" },
+  { key: "contract-design", label: "contract-design", short: "contract-design", color: "#8250df" },
+  { key: "units-generation", label: "units-generation", short: "units-generation", color: "#bf3989" },
+  { key: "delivery-planning", label: "delivery-planning", short: "delivery-planning", color: "#bc4c00" },
+  { key: "functional-design", label: "functional-design", short: "functional-design", color: "#1a7f37" },
+  { key: "nfr-requirements", label: "nfr-requirements", short: "nfr-requirements", color: "#1a7f37" },
+  { key: "nfr-design", label: "nfr-design", short: "nfr-design", color: "#1a7f37" },
+  { key: "infrastructure-design", label: "infrastructure-design", short: "infrastructure-design", color: "#1a7f37" },
+  { key: "verification", label: "verification", short: "verification", color: "#57606a" },
+];
+
+const SDD_FILE_STAGES = [
+  { file: "requirements.md", key: "sdd-requirements", label: "requirements", short: "requirements", color: "#0969da", rank: 20 },
+  { file: "spec.md", key: "sdd-spec", label: "spec", short: "spec", color: "#0969da", rank: 20 },
+  { file: "research.md", key: "sdd-research", label: "research", short: "research", color: "#6f42c1", rank: 21 },
+  { file: "data-model.md", key: "sdd-data-model", label: "data-model", short: "data-model", color: "#8250df", rank: 22 },
+  { file: "design.md", key: "sdd-design", label: "design", short: "design", color: "#1a7f37", rank: 23 },
+  { file: "plan.md", key: "sdd-plan", label: "plan", short: "plan", color: "#1a7f37", rank: 23 },
+  { file: "tasks.md", key: "sdd-tasks", label: "tasks", short: "tasks", color: "#bc4c00", rank: 24 },
+];
+
+function stageInfo(path) {
+  const p = String(path || "").replace(/\\/g, "/");
+  for (let i = 0; i < AIDLC_STAGES.length; i++) {
+    const st = AIDLC_STAGES[i];
+    if (p.includes(`/${st.key}/`) || p.startsWith(`${st.key}/`)) {
+      return { ...st, rank: i };
+    }
+  }
+  const fname = p.split("/").pop().toLowerCase();
+  for (const st of SDD_FILE_STAGES) {
+    if (fname === st.file) return { ...st };
+  }
+  return null;
+}
+
+function hasAidlcStages() {
+  return (state?.nodes || []).some(n => Boolean(stageInfo(n.path)));
+}
+
+function activeLayoutMode() {
+  if (layoutMode === "stage" || layoutMode === "causal") return layoutMode;
+  return hasAidlcStages() ? "stage" : "causal";
+}
+let drawerTab = "detail"; // "review" | "detail" | "docflow" | "meta"
+let manualActionsOpen = false;
+let diffMode = "preview"; // "preview" | "split" | "unified"
+let activeDocPath = "";
+let selections = {};      // { uid: { action, parents?: [], new_uid?: "", text?: "" } }
+let previewMode = false;  // 2-step AI preview mode
+let previewView = "after";// "after" | "before"
+let previewTableOpen = false;
+let pos = {}, graphSize = { w: 1000, h: 600, NW: 242, NH: 94 };
+let currentProject = "";
+let projectsList = [];
+let view = { x: 24, y: 24, scale: 0.9 };
+let drawerWidth = 550;
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clip = (t, n = 50) => { const s = String(t ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "…" : s; };
+const replList = v => Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
+
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+function rebuildIndex() { U = Object.fromEntries(state.nodes.map(n => [n.uid, n])); }
+
+function defaultRebindTarget(n) {
+  const dp = (n.parents || []).filter(p => U[p.uid]?.effective_status === "discarded");
+  const active = state.nodes.filter(x => x.uid !== n.uid && x.effective_status === "active");
+  const fromDiscard = dp.flatMap(p => replList(U[p.uid]?.discard?.replaced_by)).find(rid => U[rid]?.effective_status === "active");
+  return n.proposal?.suggested_parents?.[0] || fromDiscard || active[0]?.uid || "";
+}
+
+function defaultReplaceUid(n) {
+  if (n.proposal?.suggested_uid && !U[n.proposal.suggested_uid]) return n.proposal.suggested_uid;
+  const base = String(n.uid || "").split("@")[0];
+  let k = 2;
+  while (U[`${base}@${k}`]) k++;
+  return `${base}@${k}`;
+}
+
+// Compute projected node states & edges for 2-step Preview Mode
+function computePreviewProjection() {
+  const proj = {};
+  for (const n of state.nodes) {
+    const sel = selections[n.uid];
+    let nextStatus = n.effective_status;
+    let nextParents = n.parents.map(p => p.uid);
+    let changed = false;
+    if (sel) {
+      changed = true;
+      if (sel.action === "approve" || sel.action === "revalidate") nextStatus = "active";
+      else if (sel.action === "rebind") { nextStatus = "active"; nextParents = sel.parents?.length ? sel.parents : [defaultRebindTarget(n)].filter(Boolean); }
+      else if (sel.action === "discard" || sel.action === "replace") nextStatus = "discarded";
+    }
+    proj[n.uid] = { before: n.effective_status, after: nextStatus, action: sel?.action || null, nextParents, oldParents: n.parents.map(p => p.uid), changed };
+  }
+  return proj;
+}
+
+// GitHub-style line + word-level Split & Unified Diff
+function inlineCharDiff(a, b) {
+  a = String(a || ""); b = String(b || "");
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return [
+    esc(a.slice(0, i)) + (a.length - i - j > 0 ? "<del>" + esc(a.slice(i, a.length - j)) + "</del>" : "") + esc(a.slice(a.length - j)),
+    esc(b.slice(0, i)) + (b.length - i - j > 0 ? "<ins>" + esc(b.slice(i, b.length - j)) + "</ins>" : "") + esc(b.slice(b.length - j))
+  ];
+}
+
+function alignLines(oldStr, newStr) {
+  const A = String(oldStr || "").split("\n");
+  const B = String(newStr || "").split("\n");
+  const m = A.length, n = B.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) {
+    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  }
+  const rows = [];
+  let i = 0, j = 0;
+  while (i < m || j < n) {
+    if (i < m && j < n && A[i] === B[j]) {
+      rows.push({ type: "eq", lnA: i + 1, a: A[i], lnB: j + 1, b: B[j] }); i++; j++;
+    } else if (i < m && j < n && dp[i + 1][j] === dp[i][j + 1]) {
+      rows.push({ type: "mod", lnA: i + 1, a: A[i], lnB: j + 1, b: B[j] }); i++; j++;
+    } else if (i < m && (j === n || dp[i + 1][j] >= dp[i][j + 1])) {
+      rows.push({ type: "del", lnA: i + 1, a: A[i], lnB: "", b: "" }); i++;
+    } else {
+      rows.push({ type: "add", lnA: "", a: "", lnB: j + 1, b: B[j] }); j++;
+    }
+  }
+  return rows;
+}
+
+function splitMdBlocks(text) {
+  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  const blocks = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if (/^\s*```/.test(line)) {
+      const buf = [line]; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      if (i < lines.length) { buf.push(lines[i]); i++; }
+      blocks.push(buf.join("\n"));
+      continue;
+    }
+    if (/^\s*---+\s*$/.test(line) || /^#{1,4}\s+/.test(line)) {
+      blocks.push(line); i++; continue;
+    }
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+      const head = [line, lines[i + 1]];
+      i += 2;
+      const trows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { trows.push(lines[i]); i++; }
+      blocks.push([...head, ...trows].join("\n"));
+      continue;
+    }
+    if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+      blocks.push(line); i++; continue;
+    }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*(?:```|#{1,4}\s|---+\s*$|(?:[-*+]|\d+\.)\s+)/.test(lines[i])) {
+      if (lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) break;
+      buf.push(lines[i]); i++;
+    }
+    if (buf.length) blocks.push(buf.join("\n"));
+  }
+  return blocks;
+}
+
+function alignBlocks(aBlocks, bBlocks) {
+  const m = aBlocks.length, n = bBlocks.length;
+  const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = aBlocks[i] === bBlocks[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const rows = [];
+  let i = 0, j = 0;
+  while (i < m || j < n) {
+    if (i < m && j < n && aBlocks[i] === bBlocks[j]) {
+      rows.push({ type: "eq", a: aBlocks[i], b: bBlocks[j] }); i++; j++;
+    } else if (i < m && j < n && dp[i + 1][j] === dp[i][j + 1]) {
+      rows.push({ type: "mod", a: aBlocks[i], b: bBlocks[j] }); i++; j++;
+    } else if (i < m && (j === n || dp[i + 1][j] >= dp[i][j + 1])) {
+      rows.push({ type: "del", a: aBlocks[i], b: "" }); i++;
+    } else {
+      rows.push({ type: "add", a: "", b: bBlocks[j] }); j++;
+    }
+  }
+  return rows;
+}
+
+function collapseDiffRows(rows, ctx = 2) {
+  const hasChange = rows.some(r => r.type !== "eq");
+  if (!hasChange) {
+    if (rows.length <= ctx + 1) return { hasChange: false, chunks: [{ skipped: false, items: rows }] };
+    return {
+      hasChange: false,
+      chunks: [
+        { skipped: false, items: rows.slice(0, 1) },
+        { skipped: true, items: rows.slice(1) },
+      ],
+    };
+  }
+  const keep = new Array(rows.length).fill(false);
+  rows.forEach((r, i) => {
+    if (r.type !== "eq") {
+      for (let k = Math.max(0, i - ctx); k <= Math.min(rows.length - 1, i + ctx); k++) keep[k] = true;
+    }
+  });
+  const chunks = [];
+  let i = 0;
+  while (i < rows.length) {
+    if (keep[i]) {
+      const items = [];
+      while (i < rows.length && keep[i]) items.push(rows[i++]);
+      chunks.push({ skipped: false, items });
+    } else {
+      const items = [];
+      while (i < rows.length && !keep[i]) items.push(rows[i++]);
+      if (items.length <= 1) chunks.push({ skipped: false, items });
+      else chunks.push({ skipped: true, items });
+    }
+  }
+  return { hasChange: true, chunks };
+}
+
+let diffChunkSeq = 0;
+
+function renderGitHubDiff(reason) {
+  const replIds = replList(reason.replaced_by);
+  const firstRepl = replIds[0];
+  const replText = firstRepl && (reason.replacement_texts?.[firstRepl] || U[firstRepl]?.text);
+  const isReplDiff = reason.cause === "parent_discarded" && Boolean(replText);
+  const leftText = reason.recorded_text || "";
+  const rightText = isReplDiff ? replText : (reason.current_text || "");
+  const leftHead = reason.left_head || (isReplDiff ? t("diff_old_parent", { p: reason.parent }) : t("diff_prev_parent"));
+  const rightHead = reason.right_head || (isReplDiff ? t("diff_next_parent", { p: firstRepl }) : t("diff_cur_parent"));
+  let tableHtml = "";
+  if (diffMode === "preview") {
+    const bRows = alignBlocks(splitMdBlocks(leftText), splitMdBlocks(rightText));
+    const { hasChange, chunks } = collapseDiffRows(bRows, 1);
+    const renderBlock = r => {
+      if (r.type === "eq") {
+        return `<div class="pv-diff-row"><div class="pv-cell left eq"><div class="md-body">${renderMarkdown(r.a)}</div></div><div class="pv-cell eq"><div class="md-body">${renderMarkdown(r.b)}</div></div></div>`;
+      }
+      if (r.type === "mod") {
+        return `<div class="pv-diff-row"><div class="pv-cell left del"><div class="md-body">${renderMarkdown(r.a)}</div></div><div class="pv-cell add"><div class="md-body">${renderMarkdown(r.b)}</div></div></div>`;
+      }
+      if (r.type === "del") {
+        return `<div class="pv-diff-row"><div class="pv-cell left del"><div class="md-body">${renderMarkdown(r.a)}</div></div><div class="pv-cell emp"></div></div>`;
+      }
+      return `<div class="pv-diff-row"><div class="pv-cell left emp"></div><div class="pv-cell add"><div class="md-body">${renderMarkdown(r.b)}</div></div></div>`;
+    };
+    const unchangedBanner = !hasChange ? `<div class="diff-unchanged-note">${t("diff_no_text_change")}</div>` : "";
+    tableHtml = `<div class="gh-subhead"><div>${esc(leftHead)}</div><div>${esc(rightHead)}</div></div>${unchangedBanner}<div class="pv-diff">` +
+      chunks.map(ch => {
+        if (!ch.skipped) return ch.items.map(renderBlock).join("");
+        return `<details class="diff-fold"><summary>${t("diff_expand_sec", { n: ch.items.length })}</summary>${ch.items.map(renderBlock).join("")}</details>`;
+      }).join("") + `</div>`;
+  } else if (diffMode === "split") {
+    const rows = alignLines(leftText, rightText);
+    const { hasChange, chunks } = collapseDiffRows(rows, 3);
+    const renderSplitRow = (r, extraCls = "") => {
+      const clsAttr = extraCls ? ` class="${extraCls}"` : "";
+      if (r.type === "eq") {
+        return `<tr${clsAttr}><td class="ln">${r.lnA}</td><td class="sg"> </td><td class="mid-sep">${esc(r.a)}</td><td class="ln">${r.lnB}</td><td class="sg"> </td><td>${esc(r.b)}</td></tr>`;
+      }
+      if (r.type === "mod") {
+        const [da, db] = inlineCharDiff(r.a, r.b);
+        return `<tr${clsAttr}><td class="ln del-ln">${r.lnA}</td><td class="sg del">−</td><td class="del mid-sep">${da}</td><td class="ln add-ln">${r.lnB}</td><td class="sg add">＋</td><td class="add">${db}</td></tr>`;
+      }
+      if (r.type === "del") {
+        return `<tr${clsAttr}><td class="ln del-ln">${r.lnA}</td><td class="sg del">−</td><td class="del mid-sep">${esc(r.a)}</td><td class="ln emp"></td><td class="sg emp"></td><td class="emp"></td></tr>`;
+      }
+      return `<tr${clsAttr}><td class="ln emp"></td><td class="sg emp"></td><td class="emp mid-sep"></td><td class="ln add-ln">${r.lnB}</td><td class="sg add">＋</td><td class="add">${esc(r.b)}</td></tr>`;
+    };
+    const unchangedBanner = !hasChange ? `<div class="diff-unchanged-note">${t("diff_no_text_change")}</div>` : "";
+    tableHtml = `<div class="gh-subhead"><div>${esc(leftHead)}</div><div>${esc(rightHead)}</div></div>${unchangedBanner}<table class="diff-table"><tbody>` +
+      chunks.map(ch => {
+        if (!ch.skipped) return ch.items.map(r => renderSplitRow(r)).join("");
+        const cid = `dc-${++diffChunkSeq}`;
+        return `<tr class="diff-skip-row" data-expand-chunk="${cid}"><td colspan="6">${t("diff_expand_lines", { n: ch.items.length })}</td></tr>` +
+          ch.items.map(r => renderSplitRow(r, `diff-chunk-hidden ${cid}`)).join("");
+      }).join("") + `</tbody></table>`;
+  } else {
+    const rows = alignLines(leftText, rightText);
+    const { hasChange, chunks } = collapseDiffRows(rows, 3);
+    const renderUniRow = (r, extraCls = "") => {
+      const clsAttr = extraCls ? ` class="${extraCls}"` : "";
+      if (r.type === "eq") return `<tr${clsAttr}><td class="ln">${r.lnA}</td><td class="ln">${r.lnB}</td><td class="sg"> </td><td>${esc(r.a)}</td></tr>`;
+      if (r.type === "mod") {
+        const [da, db] = inlineCharDiff(r.a, r.b);
+        return `<tr${clsAttr}><td class="ln del-ln">${r.lnA}</td><td class="ln del-ln"></td><td class="sg del">−</td><td class="del">${da}</td></tr>` +
+          `<tr${clsAttr}><td class="ln add-ln"></td><td class="ln add-ln">${r.lnB}</td><td class="sg add">＋</td><td class="add">${db}</td></tr>`;
+      }
+      if (r.type === "del") return `<tr${clsAttr}><td class="ln del-ln">${r.lnA}</td><td class="ln del-ln"></td><td class="sg del">−</td><td class="del">${esc(r.a)}</td></tr>`;
+      return `<tr${clsAttr}><td class="ln add-ln"></td><td class="ln add-ln">${r.lnB}</td><td class="sg add">＋</td><td class="add">${esc(r.b)}</td></tr>`;
+    };
+    const unchangedBanner = !hasChange ? `<div class="diff-unchanged-note">${t("diff_no_text_change")}</div>` : "";
+    tableHtml = `${unchangedBanner}<table class="diff-table"><tbody>` +
+      chunks.map(ch => {
+        if (!ch.skipped) return ch.items.map(r => renderUniRow(r)).join("");
+        const cid = `dc-${++diffChunkSeq}`;
+        return `<tr class="diff-skip-row" data-expand-chunk="${cid}"><td colspan="4">${t("diff_expand_lines", { n: ch.items.length })}</td></tr>` +
+          ch.items.map(r => renderUniRow(r, `diff-chunk-hidden ${cid}`)).join("");
+      }).join("") + `</tbody></table>`;
+  }
+  const titleSpan = isReplDiff
+    ? `<span>${esc(reason.parent)} → ${esc(replIds.join(", "))}</span>`
+    : `<span>${esc(reason.parent)}</span>`;
+  return `<div class="gh-diff">
+    <div class="gh-diff-head">
+      <div class="gh-diff-title">${titleSpan}<span style="color:var(--sub);font-weight:500">${esc(reason.role)}</span><span class="gh-cause">${esc(reason.cause_label)}</span></div>
+      <div class="diff-mode">
+        <button data-diffmode="preview" aria-pressed="${diffMode === "preview"}">${t("diff_preview")}</button>
+        <button data-diffmode="split" aria-pressed="${diffMode === "split"}">Split</button>
+        <button data-diffmode="unified" aria-pressed="${diffMode === "unified"}">Unified</button>
+      </div>
+    </div>
+    ${tableHtml}
+  </div>`;
+}
+
+function causalChain(id) {
+  if (!id || !U[id]) return null;
+  const set = new Set([id]);
+  const up = [id], down = [id];
+  const getParentIds = uid => {
+    const n = U[uid];
+    if (!n) return [];
+    const real = (n.parents || []).map(p => p.uid);
+    const sel = selections[uid]?.action === "rebind" ? (selections[uid].parents || []) : [];
+    const prop = (!real.length && n.effective_status !== "discarded")
+      ? (n.proposal?.suggested_parents || [])
+      : [];
+    return [...new Set([...real, ...sel, ...prop])];
+  };
+  const getChildIds = uid => {
+    const base = [...(U[uid]?.children || [])];
+    for (const other of state.nodes) {
+      if (!other.parents.length && other.effective_status !== "discarded" && (other.proposal?.suggested_parents || []).includes(uid)) {
+        base.push(other.uid);
+      }
+      if (selections[other.uid]?.action === "rebind" && (selections[other.uid].parents || []).includes(uid)) {
+        base.push(other.uid);
+      }
+    }
+    return [...new Set(base)];
+  };
+  while (up.length) {
+    const cur = up.pop();
+    getParentIds(cur).forEach(pid => { if (U[pid] && !set.has(pid)) { set.add(pid); up.push(pid); } });
+  }
+  while (down.length) {
+    const cur = down.pop();
+    getChildIds(cur).forEach(cid => { if (U[cid] && !set.has(cid)) { set.add(cid); down.push(cid); } });
+  }
+  return set;
+}
+
+function visibleNodes() {
+  if (!clusterOnly) return state.nodes;
+  const seeds = state.nodes.filter(n => n.effective_status === "invalidated" || n.effective_status === "proposed");
+  if (!seeds.length) return state.nodes;
+  const set = new Set();
+  for (const s of seeds) {
+    set.add(s.uid);
+    (s.parents || []).forEach(p => {
+      if (U[p.uid]) {
+        set.add(p.uid);
+        replList(U[p.uid].discard?.replaced_by).forEach(rid => { if (U[rid]) set.add(rid); });
+      }
+    });
+    (s.children || []).forEach(cid => { if (U[cid]) set.add(cid); });
+  }
+  return state.nodes.filter(n => set.has(n.uid));
+}
+
+function layout(nodes) {
+  const NW = 300, NH = 104, GX = 76, GY = 18, PAD = 28;
+  const inSet = new Set(nodes.map(n => n.uid));
+  const mode = activeLayoutMode();
+  stageColsMeta = [];
+  stageBoxesMeta = [];
+
+  const effParents = id => {
+    const n = U[id];
+    if (!n) return [];
+    const real = (n.parents || []).map(p => p.uid).filter(x => inSet.has(x));
+    if (real.length) return real;
+    return (n.proposal?.suggested_parents || []).filter(x => inSet.has(x));
+  };
+
+  if (mode === "stage") {
+    const BOX_PAD_X = 16, BOX_PAD_TOP = 14, BOX_PAD_BOT = 18;
+    const STAGE_HDR_H = 34, SUB_HDR_H = 26, SUB_GX = 64, STAGE_GAP = 34;
+    const GRID_THRESHOLD = 12, GRID_GX = 18;
+    const numCmp = (a, b) => a.uid.localeCompare(b.uid, undefined, { numeric: true });
+    const byStage = new Map();
+    for (const n of nodes) {
+      const si = stageInfo(n.path);
+      const key = si ? si.rank : 99;
+      if (!byStage.has(key)) {
+        byStage.set(key, {
+          rank: key,
+          label: si ? si.label : t("sub_other"),
+          color: si ? si.color : "#6e7781",
+          items: [],
+        });
+      }
+      byStage.get(key).items.push(n);
+    }
+    const groups = [...byStage.values()].sort((a, b) => a.rank - b.rank);
+    const cols = [];
+    const groupMeta = [];
+    for (const g of groups) {
+      const subCols = [];
+      const isSddStage = g.rank >= 20 && g.rank < 99;
+      const stageIds = new Set(g.items.map(n => n.uid));
+
+      if (!isSddStage) {
+        // ルール1: AI-DLC ステージ（起点仕様 → Q&A → Q&A派生仕様）
+        const qas = g.items.filter(n => n.kind === "answer" || n.kind === "question");
+        const qaIds = new Set(qas.map(n => n.uid));
+        const specs = g.items.filter(n => n.kind === "spec");
+        const primarySpecs = specs.filter(n => !effParents(n.uid).some(pid => qaIds.has(pid)));
+        const derivedSpecs = specs.filter(n => effParents(n.uid).some(pid => qaIds.has(pid)));
+        if (primarySpecs.length) subCols.push({ subLabel: qas.length ? t("sub_primary") : t("sub_spec"), color: g.color, items: primarySpecs });
+        if (qas.length) subCols.push({ subLabel: "Q&A", color: g.color, items: qas });
+        if (derivedSpecs.length) subCols.push({ subLabel: t("sub_derived"), color: g.color, items: derivedSpecs });
+      } else {
+        // ルール2: SDD 仕様ステージに異種ロール（US / FR / Q&A / SC）が混在する場合は左→右の役割サブ列へ分離
+        const stories = [], reqs = [], qas = [], criteria = [];
+        for (const n of g.items) {
+          if (n.kind === "answer" || n.kind === "question") {
+            qas.push(n);
+            continue;
+          }
+          const keyId = n.anchor || n.uid || "";
+          if (/^US[-_.\d]/i.test(keyId)) stories.push(n);
+          else if (/^(?:SC|AC)[-_.\d]/i.test(keyId)) criteria.push(n);
+          else reqs.push(n);
+        }
+        const roleCount = [stories, reqs, qas, criteria].filter(a => a.length > 0).length;
+        if (roleCount >= 2) {
+          if (stories.length) subCols.push({ subLabel: t("sub_stories"), color: g.color, items: stories, gridWrap: true });
+          if (reqs.length) subCols.push({ subLabel: t("sub_reqs"), color: g.color, items: reqs, gridWrap: true, keepOrder: true });
+          if (qas.length) subCols.push({ subLabel: "Q&A", color: g.color, items: qas, gridWrap: true });
+          if (criteria.length) subCols.push({ subLabel: t("sub_criteria"), color: g.color, items: criteria, gridWrap: true });
+        } else {
+          // ルール3a: 同一ステージ内の因果エッジ（例: tasks の depends on）があればトポロジカル深さで Step 展開
+          const localDepth = {}, localSeen = new Set();
+          const getLD = id => {
+            if (id in localDepth) return localDepth[id];
+            if (localSeen.has(id)) return 0;
+            localSeen.add(id);
+            const ps = effParents(id).filter(pid => stageIds.has(pid));
+            localDepth[id] = ps.length ? 1 + Math.max(...ps.map(getLD)) : 0;
+            return localDepth[id];
+          };
+          g.items.forEach(n => getLD(n.uid));
+          const maxLD = Math.max(0, ...g.items.map(n => localDepth[n.uid] || 0));
+          if (maxLD >= 1) {
+            for (let d = 0; d <= maxLD; d++) {
+              const bucket = g.items.filter(n => (localDepth[n.uid] || 0) === d);
+              if (bucket.length) {
+                subCols.push({ subLabel: `Step ${d + 1}`, color: g.color, items: bucket, gridWrap: true, keepOrder: true });
+              }
+            }
+          } else {
+            // ルール3b: ステージ内エッジがない場合、上流の User Story (US-*) 単位で2グループ以上に分かれるなら US 別サブ列へ、
+            // それ以外は1サブ列として件数が多いときだけ2列コンパクトグリッドに折り返す
+            const byStory = new Map();
+            const storyKeys = new Set();
+            for (const n of g.items) {
+              const usParent = effParents(n.uid).find(pid => /^US-\d+/i.test(pid));
+              const key = usParent || "__base__";
+              if (usParent) storyKeys.add(usParent);
+              if (!byStory.has(key)) byStory.set(key, []);
+              byStory.get(key).push(n);
+            }
+            if (storyKeys.size >= 2) {
+              if (byStory.has("__base__")) {
+                subCols.push({ subLabel: t("sub_base"), color: g.color, items: byStory.get("__base__"), gridWrap: true, keepOrder: true });
+              }
+              const sortedStories = [...storyKeys].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+              for (const sk of sortedStories) {
+                subCols.push({ subLabel: sk, color: g.color, items: byStory.get(sk), gridWrap: true, keepOrder: true });
+              }
+            } else {
+              subCols.push({ subLabel: g.label, color: g.color, items: g.items, gridWrap: true, keepOrder: g.label === "tasks" });
+            }
+          }
+        }
+      }
+
+      if (!subCols.length) subCols.push({ subLabel: g.label, color: g.color, items: g.items });
+      const startCol = cols.length;
+      for (const sc of subCols) cols.push(sc);
+      groupMeta.push({
+        label: g.label,
+        color: g.color,
+        count: g.items.length,
+        startCol,
+        colCount: subCols.length,
+      });
+    }
+    const colIdxOf = {};
+    cols.forEach((c, k) => {
+      c.items.sort(numCmp);
+      c.items.forEach(n => { colIdxOf[n.uid] = k; });
+    });
+    const effChildren = {};
+    nodes.forEach(n => {
+      effParents(n.uid).forEach(pid => {
+        (effChildren[pid] = effChildren[pid] || []).push(n.uid);
+      });
+    });
+    const idx = {};
+    const put = () => cols.forEach(c => c.items.forEach((n, i) => { idx[n.uid] = i; }));
+    put();
+    for (let pass = 0; pass < 3; pass++) {
+      for (let k = 0; k < cols.length; k++) {
+        if (cols[k].keepOrder) continue;
+        const bc = n => {
+          const peers = [
+            ...effParents(n.uid).filter(pid => colIdxOf[pid] !== undefined && colIdxOf[pid] !== k),
+            ...(effChildren[n.uid] || []).filter(cid => colIdxOf[cid] !== undefined && colIdxOf[cid] !== k),
+          ];
+          return peers.length ? peers.reduce((sum, pid) => sum + idx[pid], 0) / peers.length : idx[n.uid];
+        };
+        cols[k].items.sort((a, b) => bc(a) - bc(b) || numCmp(a, b));
+        put();
+      }
+    }
+    const colTracks = c => (c.gridWrap && c.items.length > GRID_THRESHOLD ? 2 : 1);
+    const colRows = c => Math.ceil(c.items.length / colTracks(c));
+    const colWidth = c => {
+      const t = colTracks(c);
+      return t * NW + (t - 1) * GRID_GX;
+    };
+    const tall = Math.max(1, ...cols.map(colRows));
+    const hasAnyMulti = groupMeta.some(gm => gm.colCount > 1);
+    const cardsTop = PAD + BOX_PAD_TOP + STAGE_HDR_H + (hasAnyMulti ? SUB_HDR_H + 10 : 12);
+    const boxH = (cardsTop - PAD) + tall * (NH + GY) - GY + BOX_PAD_BOT;
+    pos = {};
+    let curX = PAD;
+    for (const gm of groupMeta) {
+      const boxX = curX;
+      let cx = boxX + BOX_PAD_X;
+      const dividers = [];
+      for (let j = 0; j < gm.colCount; j++) {
+        const c = cols[gm.startCol + j];
+        const cw = colWidth(c);
+        if (j > 0) dividers.push(cx - SUB_GX / 2);
+        if (gm.colCount > 1) {
+          stageColsMeta.push({
+            x: cx,
+            y: PAD + BOX_PAD_TOP + STAGE_HDR_H + 6,
+            w: cw,
+            label: c.subLabel,
+            color: gm.color,
+            count: c.items.length,
+          });
+        }
+        const tracks = colTracks(c);
+        const rowsPerTrack = Math.ceil(c.items.length / tracks);
+        c.items.forEach((n, i) => {
+          const t = Math.floor(i / rowsPerTrack);
+          const r = i % rowsPerTrack;
+          pos[n.uid] = { x: cx + t * (NW + GRID_GX), y: cardsTop + r * (NH + GY) };
+        });
+        cx += cw + (j < gm.colCount - 1 ? SUB_GX : 0);
+      }
+      const boxW = (cx - boxX) + BOX_PAD_X;
+      stageBoxesMeta.push({
+        x: boxX,
+        y: PAD,
+        w: boxW,
+        h: boxH,
+        label: gm.label,
+        color: gm.color,
+        count: gm.count,
+        dividers,
+        hdrY: PAD + BOX_PAD_TOP,
+      });
+      curX = boxX + boxW + STAGE_GAP;
+    }
+    graphSize = {
+      w: Math.max(400, curX - STAGE_GAP + PAD),
+      h: PAD * 2 + boxH,
+      NW,
+      NH,
+    };
+    return;
+  }
+
+  const depth = {}, seen = new Set();
+  const getD = id => {
+    if (id in depth) return depth[id];
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    const ps = effParents(id);
+    depth[id] = ps.length ? 1 + Math.max(...ps.map(getD)) : 0;
+    return depth[id];
+  };
+  nodes.forEach(n => getD(n.uid));
+  const cols = [];
+  nodes.forEach(n => { (cols[depth[n.uid]] = cols[depth[n.uid]] || []).push(n); });
+  cols.forEach(c => c.sort((a, b) => (a.path || "~").localeCompare(b.path || "~") || a.uid.localeCompare(b.uid)));
+  const idx = {}; const put = () => cols.forEach(c => c.forEach((n, i) => idx[n.uid] = i)); put();
+  for (let p = 0; p < 4; p++) for (let k = 1; k < cols.length; k++) {
+    const bc = n => { const ps = effParents(n.uid).filter(pid => depth[pid] < k); return ps.length ? ps.reduce((s, pid) => s + idx[pid], 0) / ps.length : idx[n.uid]; };
+    cols[k].sort((a, b) => bc(a) - bc(b)); put();
+  }
+  const tall = Math.max(1, ...cols.map(c => c.length));
+  pos = {};
+  cols.forEach((c, k) => c.forEach((n, i) => pos[n.uid] = { x: PAD + k * (NW + GX), y: PAD + i * (NH + GY) }));
+  graphSize = { w: PAD * 2 + Math.max(1, cols.length) * (NW + GX) - GX, h: PAD * 2 + tall * (NH + GY) - GY, NW, NH };
+}
+
+function applyTransform(rescale = false) {
+  const stage = $("#canvasStage");
+  stage.style.transform = `translate3d(${Math.round(view.x)}px, ${Math.round(view.y)}px, 0)`;
+  if (rescale) {
+    const s = view.scale;
+    stage.style.setProperty("--s", String(s));
+    for (const svg of stage.querySelectorAll("svg.edge-svg, svg.edge-svg-front")) {
+      svg.setAttribute("width", String(Math.round(graphSize.w * s)));
+      svg.setAttribute("height", String(Math.round(graphSize.h * s)));
+    }
+    const nw = graphSize.NW * s, nh = graphSize.NH * s;
+    for (const el of stage.querySelectorAll(".node-card")) {
+      const p = pos[el.dataset.uid];
+      if (!p) continue;
+      el.style.left = `${Math.round(p.x * s)}px`;
+      el.style.top = `${Math.round(p.y * s)}px`;
+      el.style.width = `${Math.round(nw)}px`;
+      el.style.height = `${Math.round(nh)}px`;
+    }
+    for (const el of stage.querySelectorAll(".stage-box-hdr")) {
+      const idx = Number(el.dataset.box);
+      const m = stageBoxesMeta[idx];
+      if (!m) continue;
+      el.style.left = `${Math.round((m.x + 12) * s)}px`;
+      el.style.top = `${Math.round(m.hdrY * s)}px`;
+      el.style.width = `${Math.round((m.w - 24) * s)}px`;
+    }
+    for (const el of stage.querySelectorAll(".stage-col-hdr")) {
+      const idx = Number(el.dataset.col);
+      const m = stageColsMeta[idx];
+      if (!m) continue;
+      el.style.left = `${Math.round(m.x * s)}px`;
+      el.style.top = `${Math.round(m.y * s)}px`;
+      el.style.width = `${Math.round(m.w * s)}px`;
+    }
+  }
+  const zBtn = $("#zoom100");
+  if (zBtn) zBtn.textContent = `${Math.round(view.scale * 100)}%`;
+}
+
+function fitView() {
+  const wrap = $("#canvasWrap");
+  const s = Math.min(1, Math.max(0.38, Math.min((wrap.clientWidth - 40) / graphSize.w, (wrap.clientHeight - 60) / graphSize.h)));
+  view.scale = s;
+  view.x = Math.max(18, (wrap.clientWidth - graphSize.w * s) / 2);
+  view.y = Math.max(18, (wrap.clientHeight - graphSize.h * s) / 2);
+  applyTransform(true);
+}
+
+function initialView() {
+  const wrap = $("#canvasWrap");
+  const fitScale = Math.min(1, Math.max(0.38, Math.min((wrap.clientWidth - 40) / graphSize.w, (wrap.clientHeight - 60) / graphSize.h)));
+  if (fitScale >= 0.85) {
+    fitView();
+    return;
+  }
+  // Keep cards crisp and readable (~235px wide) on initial open rather than shrinking far away
+  view.scale = 0.96;
+  const target = (focus && pos[focus]) ? focus : Object.keys(pos)[0];
+  if (target && pos[target]) {
+    const p = pos[target];
+    view.x = Math.min(28, Math.round(wrap.clientWidth * 0.42 - (p.x + graphSize.NW / 2) * view.scale));
+    view.y = Math.min(28, Math.round(wrap.clientHeight * 0.42 - (p.y + graphSize.NH / 2) * view.scale));
+  } else {
+    view.x = 24;
+    view.y = 24;
+  }
+  applyTransform(true);
+}
+
+function centerOn(uid) {
+  const p = pos[uid]; if (!p) return;
+  const wrap = $("#canvasWrap");
+  view.scale = Math.max(view.scale, 0.95);
+  view.x = wrap.clientWidth / 2 - (p.x + graphSize.NW / 2) * view.scale;
+  view.y = wrap.clientHeight / 2 - (p.y + graphSize.NH / 2) * view.scale;
+  applyTransform(true);
+}
+
+function buildEdgePath(a, b, NW, NH, backIdx = 0) {
+  if (a.x < b.x) {
+    const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
+    return { d: `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`, isBack: false };
+  }
+  if (a.x === b.x) {
+    const x1 = a.x + NW, y1 = a.y + NH * 0.5, x2 = b.x + NW, y2 = b.y + NH * 0.5;
+    const bulge = 36 + (backIdx % 3) * 10;
+    return { d: `M${x1} ${y1}C${x1 + bulge} ${y1} ${x2 + bulge} ${y2} ${x2} ${y2}`, isBack: true };
+  }
+  const dx = a.x - b.x;
+  // 隣接列のフィードバック（例: 同一ステージの Q&A -> 仕様）は左辺→右辺の滑らかな戻り曲線
+  if (dx <= NW + 96) {
+    const x1 = a.x, y1 = a.y + NH * 0.34, x2 = b.x + NW, y2 = b.y + NH * 0.34;
+    const lift = 18 + (backIdx % 3) * 7;
+    const mx = (x1 + x2) / 2;
+    return { d: `M${x1} ${y1}C${mx} ${y1 - lift} ${mx} ${y2 - lift} ${x2} ${y2}`, isBack: true };
+  }
+  // 複数列をまたぐ手戻り（例: 下流ステージ Q&A -> 上流ステージ 仕様）は上側を大きく迂回するアーチ曲線
+  const x1 = a.x + NW / 2, y1 = a.y, x2 = b.x + NW / 2, y2 = b.y;
+  const lift = Math.min(120, 44 + Math.round(dx / 18) + (backIdx % 4) * 14);
+  const archY = Math.max(12, Math.min(y1, y2) - lift);
+  return { d: `M${x1} ${y1}C${x1} ${archY} ${x2} ${archY} ${x2} ${y2}`, isBack: true };
+}
+
+const PROP_BADGE_COLORS = { revalidate: "var(--green)", replace: "var(--blue)", rebind: "#7c3aed", discard: "var(--invalidated)", approve: "var(--green)" };
+function propBadgeOf(prop) {
+  if (!prop) return null;
+  const raw = String(prop.action || "").trim();
+  const key = AI_TO_ACT[raw] || AI_TO_ACT[raw.toLowerCase()];
+  if (key && PROP_BADGE_COLORS[key]) {
+    return { short: t(`badge_${key}_s`), long: t(`badge_${key}_l`), color: PROP_BADGE_COLORS[key] };
+  }
+  return { short: raw || t("badge_generic_s"), long: raw || t("badge_generic_l"), color: "var(--blue)" };
+}
+
+function renderGraph() {
+  const nodes = visibleNodes();
+  layout(nodes);
+  const { w, h, NW, NH } = graphSize;
+  const s = view.scale;
+  const chain = causalChain(focus);
+  const q = query.trim().toLowerCase();
+  const showAfter = previewMode && previewView === "after";
+  const proj = computePreviewProjection();
+  const effOf = n => showAfter ? proj[n.uid].after : n.effective_status;
+  const matchesQuery = n => !q || (
+    (n.uid || "").toLowerCase().includes(q) ||
+    (n.title || "").toLowerCase().includes(q) ||
+    (n.body || "").toLowerCase().includes(q) ||
+    (n.text || "").toLowerCase().includes(q) ||
+    (n.path || "").toLowerCase().includes(q)
+  );
+  const matches = n => (lane === "all" || effOf(n) === lane) && (!propOnly || (Boolean(n.proposal) && effOf(n) !== "discarded")) && matchesQuery(n);
+  const hitSet = q ? new Set(nodes.filter(matches).map(n => n.uid)) : null;
+  const isIdle = !focus && !q && lane === "all" && !propOnly;
+
+  let edges = "", frontEdges = "", cards = "", backIdx = 0;
+  for (const n of nodes) {
+    const isRebinding = showAfter && proj[n.uid].action === "rebind";
+    for (const p of n.parents) {
+      const a = pos[p.uid], b = pos[n.uid]; if (!a || !b) continue;
+      const ep = buildEdgePath(a, b, NW, NH, a.x >= b.x ? backIdx++ : 0);
+      const isCause = !showAfter && n.mark && n.mark.reasons.some(r => r.parent === p.uid);
+      const isCarry = !showAfter && !isCause && n.mark && U[p.uid] && (U[p.uid].effective_status === "invalidated" || U[p.uid].effective_status === "discarded");
+      const inChain = Boolean(focus && chain && chain.has(n.uid) && chain.has(p.uid));
+      const directFocus = Boolean(focus && (n.uid === focus || p.uid === focus));
+      const dim = hitSet ? !(hitSet.has(n.uid) || hitSet.has(p.uid)) : (chain ? !inChain : !(matches(n) || matches(U[p.uid])));
+      const baseCls = isRebinding ? "rebind-old" : (isCause ? "cause" : isCarry ? "carry" : (inChain ? "hot" : ""));
+      const cls = [ep.isBack ? "feedback" : "", baseCls, isIdle ? "idle" : "", directFocus && !dim ? "front-direct" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+      const marker = ep.isBack ? (isCause || isCarry ? ' marker-end="url(#arrow-cause)"' : ' marker-end="url(#arrow-back)"') : "";
+      const pathHtml = `<path class="edge ${cls}" d="${ep.d}"${marker}/>`;
+      // 選択カードに直接つながる線のみ前面SVGへ出し、他カード間の線はカード裏に回す
+      if (directFocus && !dim) frontEdges += pathHtml;
+      else edges += pathHtml;
+    }
+    if (selections[n.uid]?.action === "rebind" && (!previewMode || previewView === "after")) {
+      for (const pid of (selections[n.uid].parents || [])) {
+        const a = pos[pid], b = pos[n.uid]; if (!a || !b) continue;
+        const ep = buildEdgePath(a, b, NW, NH, a.x >= b.x ? backIdx++ : 0);
+        const directFocus = Boolean(focus && (n.uid === focus || pid === focus));
+        const marker = ep.isBack ? ' marker-end="url(#arrow-rebind)"' : "";
+        const pathHtml = `<path class="edge rebind-new${ep.isBack ? " feedback" : ""}${isIdle ? " idle" : ""}${directFocus ? " front-direct" : ""}" d="${ep.d}"${marker}/>`;
+        if (directFocus) frontEdges += pathHtml;
+        else edges += pathHtml;
+      }
+    } else if (!n.parents.length && n.proposal?.suggested_parents?.length) {
+      for (const pid of n.proposal.suggested_parents) {
+        const a = pos[pid], b = pos[n.uid]; if (!a || !b) continue;
+        const ep = buildEdgePath(a, b, NW, NH, a.x >= b.x ? backIdx++ : 0);
+        const inChain = Boolean(focus && chain && chain.has(n.uid) && chain.has(pid));
+        const directFocus = Boolean(focus && (n.uid === focus || pid === focus));
+        const dim = hitSet ? !(hitSet.has(n.uid) || hitSet.has(pid)) : (chain ? !inChain : !(matches(n) || matches(U[pid])));
+        const marker = ep.isBack ? ' marker-end="url(#arrow-rebind)"' : "";
+        const pathHtml = `<path class="edge rebind-new${ep.isBack ? " feedback" : ""}${isIdle ? " idle" : ""}${directFocus && !dim ? " front-direct" : ""}${dim ? " dim" : ""}" d="${ep.d}"${marker}/>`;
+        if (directFocus && !dim) frontEdges += pathHtml;
+        else edges += pathHtml;
+      }
+    }
+  }
+
+  for (const n of nodes) {
+    const p = pos[n.uid], st = effOf(n), col = ST_COL[st] || "--active";
+    const isHit = Boolean(hitSet && hitSet.has(n.uid));
+    const dim = hitSet ? !isHit : (chain ? !chain.has(n.uid) : !matches(n));
+    const sel = selections[n.uid];
+    const pr = proj[n.uid];
+    const badge = showAfter && pr.changed
+      ? `${stLabel(pr.before)} → ${stLabel(pr.after)}`
+      : `${stLabel(st)}${sel ? " ・ " + actLabel(sel.action) : ""}`;
+    const cardTitle = n.title && n.title !== n.uid ? n.title : "";
+    const cardBody = n.body || n.text || "";
+    const cardContent = cardTitle
+      ? `<div class="nb-title">${esc(cardTitle)}</div><div class="nb-body">${esc(clip(cardBody, 90))}</div>`
+      : `<div class="nb-txt">${esc(clip(cardBody, 90))}</div>`;
+    const pb = (n.proposal && st !== "discarded") ? propBadgeOf(n.proposal) : null;
+    const propTag = pb ? `<span class="nb-prop" style="--pc:${pb.color}">${esc(pb.short)}</span>` : "";
+    const si = stageInfo(n.path);
+    const stageTag = (si && activeLayoutMode() !== "stage") ? `<span class="stage-pill" style="--sc:${si.color}">${esc(si.short)}</span>` : "";
+    const stateVisualCls = focus === n.uid
+      ? " focus"
+      : (isIdle ? " idle" : (!dim && (focus || isHit) ? " chain-hi" : ""));
+    cards += `<div class="node-card${dim ? " dim" : ""}" data-uid="${esc(n.uid)}" style="left:${Math.round(p.x * s)}px;top:${Math.round(p.y * s)}px;width:${Math.round(NW * s)}px;height:${Math.round(NH * s)}px"><div class="nb ${st}${stateVisualCls}${isHit && focus !== n.uid ? " search-hit" : ""}${showAfter && pr.changed ? " preview-chg" : ""}" style="--c:var(${col});--cb:var(${col}-bg)"><div class="nb-top"><span class="nb-id">${esc(n.uid)}</span>${stageTag}${propTag}<span class="nb-st">${esc(badge)}</span></div>${cardContent}</div></div>`;
+  }
+  const boxBg = stageBoxesMeta.map(m => {
+    const rect = `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="12" fill="${m.color}" fill-opacity="0.045" stroke="${m.color}" stroke-opacity="0.28" stroke-width="1.4"/>`;
+    const divs = m.dividers.map(dx =>
+      `<line x1="${dx}" y1="${m.y + 52}" x2="${dx}" y2="${m.y + m.h - 12}" stroke="${m.color}" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 5"/>`
+    ).join("");
+    return rect + divs;
+  }).join("");
+  const boxHdrs = stageBoxesMeta.map((m, idx) =>
+    `<div class="stage-box-hdr" data-box="${idx}" style="--sc:${m.color};left:${Math.round((m.x + 12) * s)}px;top:${Math.round(m.hdrY * s)}px;width:${Math.round((m.w - 24) * s)}px">${esc(m.label)}<span>${m.count}</span></div>`
+  ).join("");
+  const hdrs = stageColsMeta.map((m, idx) =>
+    `<div class="stage-col-hdr" data-col="${idx}" style="--sc:${m.color};left:${Math.round(m.x * s)}px;top:${Math.round(m.y * s)}px;width:${Math.round(m.w * s)}px">${esc(m.label)}<span>${m.count}</span></div>`
+  ).join("");
+  const stage = $("#canvasStage");
+  stage.style.setProperty("--s", String(s));
+  const defs = `<defs>
+    <marker id="arrow-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 2L8 5L1 8Z" fill="var(--sub)"/></marker>
+    <marker id="arrow-rebind" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 2L8 5L1 8Z" fill="var(--blue)"/></marker>
+    <marker id="arrow-cause" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 2L8 5L1 8Z" fill="var(--invalidated)"/></marker>
+  </defs>`;
+  stage.innerHTML = `<svg class="edge-svg" width="${Math.round(w * s)}" height="${Math.round(h * s)}" viewBox="0 0 ${w} ${h}">${defs}${boxBg}${edges}</svg><div class="node-layer">${boxHdrs}${hdrs}${cards}</div><svg class="edge-svg-front" width="${Math.round(w * s)}" height="${Math.round(h * s)}" viewBox="0 0 ${w} ${h}">${frontEdges}</svg>`;
+  applyTransform(false);
+}
+
+function buildContextMarkdown(useAfter) {
+  const proj = computePreviewProjection();
+  const stOf = n => useAfter ? proj[n.uid].after : n.effective_status;
+  const active = state.nodes.filter(n => stOf(n) === "active");
+  const inv = state.nodes.filter(n => stOf(n) === "invalidated");
+  const prop = state.nodes.filter(n => stOf(n) === "proposed");
+  const disc = state.nodes.filter(n => stOf(n) === "discarded");
+  const overrides = [...(state.overrides || [])];
+  if (useAfter) {
+    for (const [uid, sel] of Object.entries(selections)) {
+      const node = U[uid];
+      if (!node?.proposal) continue;
+      const aiAct = AI_TO_ACT[node.proposal.action];
+      if (aiAct && aiAct !== sel.action && !overrides.some(o => o.id === uid)) {
+        overrides.push({ id: uid, ai_recommended: node.proposal.action, human_action: actLabel(sel.action) || sel.action, reason: $("#reasonInput")?.value.trim() || "" });
+      }
+    }
+  }
+  const lines = [
+    t("ctx_title", { mode: useAfter ? t("after") : t("mode_now") }),
+    "",
+    t("ctx_counts", { a: active.length, i: inv.length, p: prop.length, d: disc.length }),
+    ""
+  ];
+  if (overrides.length) {
+    lines.push(t("ctx_overrides"), "");
+    overrides.forEach(o => {
+      const memo = o.reason ? ` / メモ: ${o.reason}` : "";
+      lines.push(`- **${o.id}**: AI推奨=${o.ai_recommended} → ユーザー確定=${o.human_action}${memo}`);
+    });
+    lines.push("");
+  }
+  if (inv.length) {
+    lines.push(t("ctx_forbidden_inv"), "");
+    inv.forEach(n => lines.push(`- **${n.uid}** [${originLabel(n.origin)}]: ${clip(n.text, 66)}`));
+    lines.push("");
+  }
+  if (prop.length) {
+    lines.push(t("ctx_proposed"), "");
+    prop.forEach(n => lines.push(`- **${n.uid}** [${n.origin}]: ${clip(n.text, 66)}`));
+    lines.push("");
+  }
+  lines.push(t("ctx_active"), "");
+  active.forEach(n => lines.push(`- **${n.uid}** [${originLabel(n.origin)}]: ${clip(n.text, 66)}`));
+  if (disc.length) {
+    lines.push("", t("ctx_forbidden_disc"), "");
+    disc.forEach(n => lines.push(`- ~~**${n.uid}**~~: ${clip(n.text, 66)}`));
+  }
+  return lines.join("\n");
+}
+
+function renderDocFlowTab(n) {
+  const docPaths = [...new Set(state.nodes.map(x => x.path || t("unclassified")))];
+  if (!activeDocPath || !docPaths.includes(activeDocPath)) activeDocPath = n.path || docPaths[0] || "";
+  const docMeta = (state.documents || []).find(d => d.path === activeDocPath);
+  const docNodes = state.nodes
+    .filter(x => (x.path || t("unclassified")) === activeDocPath)
+    .sort((a, b) => (a.line || 9999) - (b.line || 9999) || a.uid.localeCompare(b.uid));
+
+  const showAfter = previewMode && previewView === "after";
+  const proj = computePreviewProjection();
+
+  let html = `<div class="doc-bar"><select id="docFlowSelect">${docPaths.map(p => `<option value="${esc(p)}"${p === activeDocPath ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></div>`;
+
+  html += docNodes.map(x => {
+    const st = showAfter ? proj[x.uid].after : x.effective_status;
+    const col = ST_COL[st] || "--active";
+    const sel = selections[x.uid];
+    const isCur = x.uid === n.uid;
+    return `<div class="doc-clause ${st}${isCur ? " cur" : ""}" data-jump="${esc(x.uid)}" style="--c:var(${col});--cb:var(${col}-bg)">
+      <div class="dc-top">
+        <span class="dc-id">${esc(x.uid)}</span>
+        <span style="color:var(--sub)">${esc(originLabel(x.origin))}</span>
+        <span class="dc-st">${stLabel(st)}${sel ? " ・ " + actLabel(sel.action) : ""}</span>
+        ${isCur ? `<span class="dc-cur-tag">${t("selected_tag")}</span>` : ""}
+      </div>
+      ${st === "invalidated" ? `<div class="dc-warn">${t("doc_inv_warn")}</div>` : ""}
+      ${st === "proposed" ? `<div class="dc-warn" style="color:var(--proposed)">${t("doc_prop_warn")}</div>` : ""}
+      <div class="dc-body">${esc(x.text)}</div>
+    </div>`;
+  }).join("");
+
+  if (docMeta?.content) {
+    html += `<details class="meta"><summary>${t("md_source_lbl", { path: esc(activeDocPath) })}</summary><pre class="ctx-pre" style="margin-top:8px;max-height:220px;overflow:auto">${esc(docMeta.content)}</pre></details>`;
+  }
+  return html;
+}
+
+function renderInlineMd(raw) {
+  let s = esc(raw);
+  s = s.replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return s;
+}
+
+function renderMarkdown(text) {
+  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  let out = "", i = 0;
+  const closeLists = stack => { let h = ""; while (stack.length) h += `</${stack.pop().tag}>`; return h; };
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) {
+      const code = []; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) { code.push(lines[i]); i++; }
+      i++;
+      out += `<pre><code>${esc(code.join("\n"))}</code></pre>`;
+      continue;
+    }
+    if (/^\s*---+\s*$/.test(line)) { out += "<hr>"; i++; continue; }
+    const hm = line.match(/^(#{1,4})\s+(.*)$/);
+    if (hm) { const lv = hm[1].length; out += `<h${lv}>${renderInlineMd(hm[2].trim())}</h${lv}>`; i++; continue; }
+    if (/^\s*>\s?/.test(line)) {
+      const bq = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) { bq.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      out += `<blockquote>${bq.map(renderInlineMd).join("<br>")}</blockquote>`;
+      continue;
+    }
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+      const parseRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { rows.push(parseRow(lines[i])); i++; }
+      out += `<table><thead><tr>${headers.map(h => `<th>${renderInlineMd(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${renderInlineMd(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      continue;
+    }
+    if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+      const stack = [];
+      while (i < lines.length && /^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i])) {
+        const m = lines[i].match(/^(\s*)(?:([-*+])|(\d+)\.)\s+(.*)$/);
+        const indent = m[1].replace(/\t/g, "  ").length;
+        const tag = m[3] ? "ol" : "ul";
+        while (stack.length && stack[stack.length - 1].indent > indent) out += `</${stack.pop().tag}>`;
+        if (!stack.length || stack[stack.length - 1].indent < indent) {
+          stack.push({ indent, tag });
+          out += `<${tag}>`;
+        } else if (stack[stack.length - 1].tag !== tag) {
+          out += `</${stack.pop().tag}>`;
+          stack.push({ indent, tag });
+          out += `<${tag}>`;
+        }
+        out += `<li>${renderInlineMd(m[4])}</li>`;
+        i++;
+      }
+      out += closeLists(stack);
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*(?:```|#{1,4}\s|---+\s*$|>\s?|(?:[-*+]|\d+\.)\s+)/.test(lines[i])) {
+      if (lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) break;
+      para.push(lines[i]);
+      i++;
+    }
+    out += `<p>${para.map(renderInlineMd).join("<br>")}</p>`;
+  }
+  return out || `<p style="color:var(--sub)">${t("empty_body")}</p>`;
+}
+
+
+function specialTabFor(n) {
+  if (!n) return null;
+  const st = n.effective_status;
+  if (st === "invalidated") return { key: "review", label: t("tab_review_inv"), autoOpen: true };
+  if (st === "discarded") return { key: "review", label: t("tab_review_disc"), autoOpen: false };
+  return null;
+}
+
+function defaultTabForNode(uid) {
+  manualActionsOpen = false;
+  const st = specialTabFor(U[uid]);
+  return (st && st.autoOpen) ? "review" : "detail";
+}
+
+function findRootInvalidationCauses(uid) {
+  const visited = new Set([uid]);
+  const queue = [...(U[uid]?.parents || []).map(p => p.uid)];
+  const directInvParents = [];
+  for (const p of (U[uid]?.parents || [])) {
+    if (U[p.uid]?.effective_status === "invalidated" || U[p.uid]?.effective_status === "discarded") {
+      directInvParents.push(p.uid);
+    }
+  }
+  const roots = [];
+  while (queue.length) {
+    const cur = queue.shift();
+    if (!cur || visited.has(cur) || !U[cur]) continue;
+    visited.add(cur);
+    const node = U[cur];
+    if (node.mark && node.mark.reasons && node.mark.reasons.length) {
+      roots.push(node);
+    } else if (node.effective_status === "invalidated") {
+      for (const p of (node.parents || [])) queue.push(p.uid);
+    }
+  }
+  return { directInvParents, roots };
+}
+
+
+function renderDrawer() {
+  const drawer = $("#drawer"), resizer = $("#resizer");
+  if (!focus || !U[focus]) {
+    drawer.classList.add("closed"); resizer.classList.add("hidden"); drawer.innerHTML = ""; return;
+  }
+  drawer.classList.remove("closed"); resizer.classList.remove("hidden");
+  drawer.style.width = Math.min(drawerWidth, Math.floor(window.innerWidth * 0.52)) + "px";
+
+  const n = U[focus];
+  const showAfter = previewMode && previewView === "after";
+  const proj = computePreviewProjection();
+  const st = showAfter ? proj[n.uid].after : n.effective_status;
+  const rawSt = n.effective_status;
+  const col = ST_COL[st] || "--active";
+  const sel = selections[n.uid];
+  const discardedP = n.parents.filter(p => U[p.uid]?.effective_status === "discarded");
+  const activeCands = state.nodes.filter(x => x.uid !== n.uid && (x.effective_status === "active" || x.effective_status === "proposed"));
+  const defaultRebind = defaultRebindTarget(n);
+  const chosenRebind = sel?.action === "rebind" ? (sel.parents?.[0] || defaultRebind) : defaultRebind;
+
+  // 1. STICKY TOP CLUSTER: Status + AI Proposal + Action Buttons + Subtabs
+  const statusText = showAfter && proj[n.uid].changed
+    ? `${stLabel(rawSt)} → ${stLabel(st)}`
+    : stLabel(st);
+
+  let actBtns = "";
+  if (rawSt === "proposed") {
+    actBtns = btnAct(n.uid, "rebind", t("btn_rebind_activate"), "--blue") + btnAct(n.uid, "approve", t("btn_approve_no_parent"), "--green") + btnAct(n.uid, "discard", t("btn_reject_discard"), "--invalidated");
+  } else if (rawSt === "invalidated") {
+    if (!discardedP.length) actBtns += btnAct(n.uid, "revalidate", t("act_revalidate"), "--green");
+    actBtns += btnAct(n.uid, "rebind", t("act_rebind"), "--blue") + btnAct(n.uid, "replace", t("btn_create_replace"), "--blue") + btnAct(n.uid, "discard", t("act_discard"), "--invalidated");
+  } else if (rawSt === "active") {
+    actBtns = btnAct(n.uid, "replace", t("btn_create_replace"), "--blue") + btnAct(n.uid, "discard", t("btn_discard_spec"), "--invalidated");
+  }
+
+  const aiActKey = n.proposal ? AI_TO_ACT[n.proposal.action] : null;
+  const needsManualPanel = Boolean(manualActionsOpen || (sel && (sel.action === "rebind" || sel.action === "replace" || (aiActKey && sel.action !== aiActKey))));
+
+  let proposalHtml = "";
+  if (n.proposal && rawSt !== "discarded") {
+    const actKey = AI_TO_ACT[n.proposal.action] || "revalidate";
+    const suggChips = n.proposal.suggested_parents?.length
+      ? `<span class="d-prop-chips">${n.proposal.suggested_parents.map(pid => `<button class="prop-jump" data-jump="${esc(pid)}" title="${esc(t("jump_to", { uid: pid }))}">→ ${esc(pid)}</button>`).join("")}</span>`
+      : "";
+    const optNote = rawSt === "active"
+      ? `<span style="font-size:11px;color:var(--sub);margin-left:5px">${t("optional_tag")}</span>`
+      : "";
+    const dismissBtn = rawSt === "active"
+      ? `<button class="manual-toggle" data-act="dismiss_proposal" data-uid="${esc(n.uid)}">${t("btn_dismiss")}</button>`
+      : "";
+    const pb = propBadgeOf(n.proposal);
+    proposalHtml = `<div class="d-proposal">
+      <div class="d-prop-head">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span class="prop-pill" style="--pc:${pb.color}">${esc(pb.long)}</span>${optNote}${suggChips}</div>
+        <div class="d-prop-btns">
+          ${dismissBtn}
+          <button class="adopt-btn outline" data-adopt="${actKey}" data-rebind="${esc(defaultRebind)}" data-next="0">${t("btn_approve")}</button>
+          <button class="adopt-btn" data-adopt="${actKey}" data-rebind="${esc(defaultRebind)}" data-next="1">${t("btn_approve_next")}</button>
+          ${actBtns ? `<button class="manual-toggle" id="toggleManualBtn" aria-expanded="${needsManualPanel}">${t("btn_manual")}</button>` : ""}
+        </div>
+      </div>
+      <div class="d-prop-reason">${esc(n.proposal.text)}</div>
+    </div>`;
+  } else if (rawSt === "proposed") {
+    proposalHtml = `<div class="d-proposal" style="background:var(--proposed-bg);border-color:color-mix(in srgb,var(--proposed) 35%,var(--line))">
+      <div class="d-prop-head">
+        <strong style="color:var(--proposed)">${t("unapproved_root")}</strong>
+        <div class="d-prop-btns">
+          <button class="adopt-btn green outline" data-adopt="approve" data-next="0">${t("btn_approve")}</button>
+          <button class="adopt-btn green" data-adopt="approve" data-next="1">${t("btn_approve_next")}</button>
+          ${actBtns ? `<button class="manual-toggle" id="toggleManualBtn" aria-expanded="${needsManualPanel}">${t("btn_parent_or_discard")}</button>` : ""}
+        </div>
+      </div>
+      <div class="d-prop-reason">${t("unapproved_root_hint")}</div>
+    </div>`;
+  } else if (actBtns) {
+    proposalHtml = `<div class="d-proposal" style="background:var(--surface);padding:7px 14px">
+      <div class="d-prop-head">
+        <span style="font-size:12px;color:var(--sub)">${rawSt === "invalidated" ? t("inv_pick_action") : t("spec_actions_lbl")}</span>
+        <button class="manual-toggle" id="toggleManualBtn" aria-expanded="${needsManualPanel || rawSt === "invalidated"}">${rawSt === "invalidated" ? t("btn_action_panel") : t("btn_replace_discard")}</button>
+      </div>
+    </div>`;
+  }
+
+  const showManual = needsManualPanel || (rawSt === "invalidated" && !n.proposal);
+
+  const rebindPicker = ((rawSt === "invalidated" && (discardedP.length > 0 || sel?.action === "rebind")) || (rawSt === "proposed" && sel?.action === "rebind"))
+    ? `<div class="rebind-inline"><strong>${t("rebind_target_lbl")}</strong><select id="rebindSelect">${activeCands.map(c => `<option value="${esc(c.uid)}"${c.uid === chosenRebind ? " selected" : ""}>${esc(c.uid)} — ${esc(clip(c.text, 34))}</option>`).join("")}</select></div>`
+    : "";
+
+  const discardByPicker = sel?.action === "discard"
+    ? `<div class="rebind-inline"><strong>${t("discard_by_lbl")}</strong><select id="discardBySelect"><option value="">${t("none_opt")}</option>${activeCands.map(c => `<option value="${esc(c.uid)}"${(sel.discarded_by || []).includes(c.uid) ? " selected" : ""}>${esc(c.uid)} — ${esc(clip(c.text, 34))}</option>`).join("")}</select></div>`
+    : "";
+
+  const replaceDraft = sel?.action === "replace"
+    ? `<div class="replace-draft">
+        <div class="replace-draft-row"><strong>${t("replace_uid_lbl")}</strong><input id="replaceUidInput" value="${esc(sel.new_uid || defaultReplaceUid(n))}" placeholder="${esc(t("replace_uid_ph"))}"></div>
+        <textarea id="replaceTextInput" placeholder="${esc(t("replace_body_ph"))}">${esc(sel.text ?? n.proposal?.suggested_text ?? n.text)}</textarea>
+        <div style="color:var(--sub);font-size:11.5px">${t("replace_hint", { uid: esc(n.uid) })}</div>
+      </div>`
+    : "";
+
+  const overrideHint = (sel && aiActKey && sel.action !== aiActKey)
+    ? `<div class="override-note">${t("override_note", { act: esc(propBadgeOf(n.proposal)?.short || n.proposal.action) })}</div>`
+    : "";
+
+  const displayTitle = n.title && n.title !== n.uid ? n.title : "";
+  const displayBody = n.body || n.text || "";
+
+  const specTab = specialTabFor(n);
+  if (drawerTab === "review" && !specTab) drawerTab = "detail";
+
+  const locText = `${n.path || "—"}${n.line ? ":" + n.line : ""}`;
+  const stickyTop = `<div class="d-sticky-top">
+    <div class="d-head" style="--c:var(${col});--cb:var(${col}-bg)">
+      <div class="d-head-row">
+        <span class="st-pill">${esc(statusText)}</span>
+        ${(() => { const si = stageInfo(n.path); return si ? `<span class="stage-pill" style="--sc:${si.color}">${esc(si.label)}</span>` : ""; })()}
+        ${(() => { const pb = (n.proposal && rawSt !== "discarded") ? propBadgeOf(n.proposal) : null; return pb ? `<span class="prop-pill" style="--pc:${pb.color}">${esc(pb.short)}</span>` : ""; })()}
+        <span class="d-uid-wrap"><span class="d-uid">${esc(n.uid)}</span><button class="hash-btn" id="copyLinkBtn" title="${esc(t("copy_link_title"))}">#</button></span>
+        <span class="d-loc" title="${esc(locText)}"><span class="d-loc-in">${esc(locText)}</span></span>
+      </div>
+      <button class="close-x" id="closeDrawer" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">×</button>
+      ${displayTitle ? `<div class="d-title">${esc(displayTitle)}</div>` : ""}
+    </div>
+    ${proposalHtml}
+    ${actBtns && showManual ? `<div class="d-actions"><div class="act-btns">${actBtns}</div>${rebindPicker}${discardByPicker}${replaceDraft}${overrideHint}</div>` : ""}
+    <div class="d-subtabs" role="tablist">
+      ${specTab ? `<button data-dtab="review" aria-selected="${drawerTab === "review"}">${esc(specTab.label)}</button>` : ""}
+      <button data-dtab="detail" aria-selected="${drawerTab === "detail"}">${t("tab_detail")}</button>
+      <button data-dtab="docflow" aria-selected="${drawerTab === "docflow"}">${t("tab_docflow")}</button>
+      <button data-dtab="meta" aria-selected="${drawerTab === "meta"}">${t("tab_meta")}</button>
+    </div>
+  </div>`;
+
+  // 2. INDEPENDENT SCROLLABLE CONTENT BELOW STICKY TOP
+  let scrollContent = "";
+  if (drawerTab === "review" && specTab) {
+    if (rawSt === "invalidated") {
+      if (n.proposal?.suggested_text) {
+        scrollContent += `<div class="sec-row"><p class="sec-lbl" style="color:var(--blue)">${t("sec_replace_prop", { uid: esc(n.uid) })}</p></div>` + renderGitHubDiff({
+          parent: n.uid,
+          role: t("role_replace"),
+          cause: "parent_revised",
+          cause_label: t("cause_replace"),
+          recorded_text: n.text || "",
+          current_text: n.proposal.suggested_text,
+          left_head: t("cur_node", { uid: n.uid }),
+          right_head: t("prop_node", { uid: n.uid }),
+        });
+      }
+      scrollContent += `<div class="sec-row"${n.proposal?.suggested_text ? ' style="margin-top:18px"' : ""}><p class="sec-lbl">${t("sec_inv_reason")}</p></div>`;
+      if (n.mark && n.mark.reasons.length) {
+        scrollContent += `<div class="warn-box" style="margin-bottom:10px">${t("direct_inv_warn")}</div>`;
+        for (const r of n.mark.reasons) {
+          scrollContent += renderGitHubDiff(r);
+        }
+      } else {
+        const { directInvParents, roots } = findRootInvalidationCauses(n.uid);
+        const viaList = directInvParents.map(pid => `<code>${esc(pid)}</code>`).join(", ") || "上位ノード";
+        const rootList = roots.map(rn => `<code>${esc(rn.uid)}</code>`).join(", ");
+        scrollContent += `<div class="warn-box" style="margin-bottom:10px">${t("cascade_inv_warn", { via: viaList, root: rootList ? t("cascade_root_suffix", { root: rootList }) : "" })}</div>`;
+        if (directInvParents.length) {
+          scrollContent += directInvParents.map(pid => chipHtml(pid, t("direct_inv_parent_tag"))).join("");
+        }
+        for (const rn of roots) {
+          for (const r of rn.mark.reasons) {
+            scrollContent += `<div style="font-size:11.5px;color:var(--sub);margin:8px 0 4px">${t("root_change_hdr", { uid: esc(rn.uid) })}</div>` + renderGitHubDiff(r);
+          }
+        }
+      }
+      if (!n.proposal?.suggested_text) {
+        scrollContent += `<div class="sec-row" style="margin-top:16px"><p class="sec-lbl">${t("sec_node_body_check")}</p></div><div class="md-body">${renderMarkdown(displayBody)}</div>`;
+      }
+    } else if (rawSt === "discarded" && n.discard) {
+      scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_discard_reason")}</p></div><div class="warn-box" style="background:var(--discarded-bg);border-color:var(--line)">${esc(n.discard.reason || t("no_record"))}</div>`;
+      if (n.discard.at) {
+        scrollContent += `<div style="font-size:12px;color:var(--sub);margin-top:6px">${t("discarded_at")} <code>${esc(n.discard.at)}</code></div>`;
+      }
+      const repls = replList(n.discard.replaced_by).filter(rid => U[rid]);
+      if (repls.length) {
+        scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_successors", { n: repls.length })}</p></div>${repls.map(rid => chipHtml(rid)).join("")}`;
+      }
+      const dbys = replList(n.discard.discarded_by).filter(did => U[did]);
+      if (dbys.length) {
+        scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_discarded_by", { n: dbys.length })}</p></div>${dbys.map(did => chipHtml(did)).join("")}`;
+      }
+    }
+  } else if (drawerTab === "docflow") {
+    scrollContent = renderDocFlowTab(n);
+  } else if (drawerTab === "meta") {
+    const jRows = (n.journal || []).slice().reverse();
+    scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_basic_meta")}</p></div>
+      <dl class="meta-dl">
+        <dt>UID</dt><dd>${esc(n.uid)}</dd>
+        <dt>${t("meta_origin_kind")}</dt><dd>${esc(originLabel(n.origin))} / ${esc(n.kind)}</dd>
+        <dt>${t("meta_status")}</dt><dd>${esc(n.status)} (${t("meta_current")}: ${esc(stLabel(rawSt) || rawSt)})</dd>
+        <dt>${t("meta_doc")}</dt><dd>${esc(locText)}</dd>
+        <dt>${t("meta_recorded")}</dt><dd>${esc(n.recorded_at || "—")}</dd>
+      </dl>
+      <div class="sec-row"><p class="sec-lbl">${t("sec_parents", { n: n.parents.length })}</p></div>` +
+      (n.parents.length ? n.parents.map(p => chipHtml(p.uid, p.role)).join("") : `<div style="font-size:12.5px;color:var(--sub)">${t("no_parents")}</div>`);
+    if (!n.parents.length && n.proposal?.suggested_parents?.length) {
+      scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_prop_parents", { n: n.proposal.suggested_parents.length })}</p></div>` +
+        n.proposal.suggested_parents.map(pid => chipHtml(pid, t("prop_tag"))).join("");
+    }
+    if (n.children.length) {
+      scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_children", { n: n.children.length })}</p></div>` + n.children.map(c => chipHtml(c)).join("");
+    }
+    scrollContent += `<div class="sec-row"><p class="sec-lbl">${t("sec_journal", { n: jRows.length })}</p></div>
+      <div class="j-list">${jRows.length ? jRows.map(j => `<div class="j-row"><div class="j-top"><span>${esc(j.op || "")}</span><span>${esc(j.actor || "")}</span><span>${esc(j.ts || "")}</span></div><div>${esc(j.reason || "—")}</div></div>`).join("") : `<div style="font-size:12.5px;color:var(--sub)">${t("no_journal")}</div>`}</div>
+      <details class="meta" style="margin-top:14px"><summary>${t("ai_ctx_summary")}</summary><pre class="ctx-pre" style="margin-top:8px">${esc(buildContextMarkdown(showAfter))}</pre></details>`;
+  } else {
+    scrollContent += `<div class="md-body">${renderMarkdown(displayBody)}</div>`;
+    if (n.proposal?.suggested_text && rawSt !== "discarded") {
+      scrollContent += `<div class="sec-row" style="margin-top:16px"><p class="sec-lbl">${t("sec_ai_replace_diff")}</p></div>` + renderGitHubDiff({
+        parent: n.uid,
+        role: t("role_replace"),
+        cause: "parent_revised",
+        cause_label: t("cause_replace"),
+        recorded_text: n.text || "",
+        current_text: n.proposal.suggested_text,
+        left_head: t("cur_body"),
+        right_head: t("ai_next_body"),
+      });
+    }
+    const sp = (rawSt !== "discarded" && n.proposal?.suggested_parents) || [];
+    if (sp.length) {
+      scrollContent += `<div class="sec-row" style="margin-top:16px"><p class="sec-lbl">${t("sec_suggested_parents", { n: sp.length })}</p></div>`;
+      scrollContent += sp.map(pid => {
+        const pn = U[pid];
+        if (!pn) return chipHtml(pid, t("prop_parent_tag"));
+        const pcol = ST_COL[pn.effective_status] || "--active";
+        return `<div class="parent-preview-card" data-jump="${esc(pid)}" style="border-left-color:var(${pcol})">
+          <div class="parent-preview-head"><span class="cst" style="color:var(${pcol});font-weight:700">${stLabel(pn.effective_status)}</span><strong>${esc(pid)}</strong><span class="parent-preview-title">${esc(pn.title && pn.title !== pid ? pn.title : "")}</span></div>
+          <div class="parent-preview-body">${esc(clip(pn.body || pn.text || "", 220))}</div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  drawer.innerHTML = stickyTop + `<div class="d-scroll">${scrollContent}</div>`;
+}
+
+function chipHtml(uid, role = "") {
+  const m = U[uid]; if (!m) return "";
+  const col = ST_COL[m.effective_status] || "--active";
+  return `<button class="chip" data-jump="${esc(uid)}" style="--c:var(${col})"><span class="cst">${stLabel(m.effective_status)}</span><span class="cid">${esc(uid)}${role ? " · " + esc(role) : ""}</span><span class="ctx">${esc(clip(m.text, 44))}</span></button>`;
+}
+
+function btnAct(uid, act, label, colVar) {
+  const pressed = selections[uid]?.action === act;
+  return `<button class="act-btn" data-act="${act}" data-uid="${esc(uid)}" style="--c:var(${colVar})" aria-pressed="${pressed}">${label}</button>`;
+}
+
+function renderPreviewRibbon() {
+  const ribbon = $("#previewRibbon");
+  if (!previewMode) { ribbon.hidden = true; return; }
+  ribbon.hidden = false;
+  const proj = computePreviewProjection();
+  const changed = state.nodes.filter(n => proj[n.uid].changed);
+  const afterInv = state.nodes.filter(n => proj[n.uid].after === "invalidated").length;
+  const afterProp = state.nodes.filter(n => proj[n.uid].after === "proposed").length;
+  const counts = {}; changed.forEach(n => { const a = proj[n.uid].action; counts[a] = (counts[a] || 0) + 1; });
+  const breakdown = Object.entries(counts).map(([k, v]) => `${actLabel(k)} ${v}`).join(" · ");
+  const afterGate = afterInv === 0 && afterProp === 0
+    ? `<strong style="color:var(--green)">${t("gate_after_ok")}</strong>`
+    : `<strong style="color:var(--invalidated)">${t("gate_after_rem", { inv: afterInv, prop: afterProp })}</strong>`;
+  $("#previewSummary").innerHTML = `<span>${esc(t("pr_target", { n: changed.length, breakdown }))}</span><span>|</span>${afterGate}`;
+  $("#pvAfterBtn").setAttribute("aria-pressed", previewView === "after");
+  $("#pvBeforeBtn").setAttribute("aria-pressed", previewView === "before");
+  $("#pvTableToggle").textContent = previewTableOpen ? t("close_changes") : t("changes_count", { n: changed.length });
+  $("#pvTableWrap").hidden = !previewTableOpen;
+  if (previewTableOpen) {
+    $("#pvTableBody").innerHTML = changed.map(n => {
+      const pr = proj[n.uid];
+      const extra = pr.action === "rebind" ? ` → ${esc((pr.nextParents || []).join(", "))}` : (pr.action === "replace" ? ` → ${esc(selections[n.uid]?.new_uid || "")}` : "");
+      return `<tr data-jump="${esc(n.uid)}"><td><code>${esc(n.uid)}</code></td><td>${stLabel(pr.before)}</td><td><strong>${actLabel(pr.action)}${extra}</strong></td><td style="color:var(${ST_COL[pr.after]});font-weight:700">${stLabel(pr.after)}</td><td>${esc(clip(n.text, 44))}</td></tr>`;
+    }).join("");
+  }
+}
+
+function renderChrome() {
+  rebuildIndex();
+  const showAfter = previewMode && previewView === "after";
+  const proj = computePreviewProjection();
+  const c = { all: state.nodes.length, invalidated: 0, proposed: 0, active: 0, discarded: 0 };
+  state.nodes.forEach(n => { const st = showAfter ? proj[n.uid].after : n.effective_status; c[st] = (c[st] || 0) + 1; });
+  $("#laneTabs").innerHTML = LANES.map(L => `<button role="tab" data-lane="${L.key}" aria-selected="${lane === L.key}" style="--c:var(${L.c})"><span class="sw"></span>${t(L.i18n)}<b>${c[L.key]}</b></button>`).join("");
+  const blocked = Boolean(loadError) || c.invalidated > 0 || c.proposed > 0;
+  $("#gateBadge").className = "gate-badge " + (blocked ? "blocked" : "clear");
+  $("#gateLabel").textContent = loadError
+    ? t("conn_err", { err: loadError })
+    : ((showAfter ? t("after_prefix") : "") + (blocked ? t("gate_blocked_lbl", { inv: c.invalidated, prop: c.proposed }) : t("gate_ok_lbl")));
+  $("#clusterBtn").setAttribute("aria-pressed", clusterOnly);
+  $("#propOnlyBtn").setAttribute("aria-pressed", propOnly);
+  const lBtn = $("#layoutBtn");
+  if (lBtn) {
+    const showL = hasAidlcStages();
+    lBtn.hidden = !showL;
+    const isSt = activeLayoutMode() === "stage";
+    lBtn.textContent = isSt ? t("layout_stage") : t("layout_causal");
+    lBtn.setAttribute("aria-pressed", String(isSt));
+  }
+  $("#syncBtn").hidden = !IS_SERVER || isStaticDemo;
+  renderPreviewRibbon();
+  renderDock();
+}
+
+function renderDock() {
+  const entries = Object.entries(selections);
+  const warnings = [];
+  for (const [uid, sel] of entries) {
+    if (sel.action === "revalidate") {
+      for (const p of (U[uid]?.parents || [])) {
+        const pm = U[p.uid];
+        if (pm && pm.effective_status === "invalidated" && !["revalidate", "rebind"].includes(selections[p.uid]?.action)) {
+          warnings.push(t("warn_parent_reval", { uid, p: p.uid }));
+        }
+      }
+    }
+    if (sel.action === "replace" && !(sel.text || "").trim()) {
+      warnings.push(t("warn_replace_empty", { uid }));
+    }
+  }
+  const counts = {}; entries.forEach(([, s]) => counts[s.action] = (counts[s.action] || 0) + 1);
+  const summary = Object.entries(counts).map(([k, v]) => `${actLabel(k)} ${v}`).join(" / ");
+  $("#dockSum").innerHTML = warnings.length
+    ? `<span class="dock-warn">⚠ ${esc(warnings[0])}</span>`
+    : entries.length ? t("dock_selected", { summary: esc(summary) }) : t("dock_idle");
+  $("#commitBtn").disabled = entries.length === 0 || warnings.length > 0;
+  if ($("#pvApproveBtn")) $("#pvApproveBtn").disabled = entries.length === 0 || warnings.length > 0;
+}
+
+function renderAll(refit = false) {
+  renderChrome();
+  renderGraph();
+  if (refit) initialView();
+  renderDrawer();
+}
+
+function zoomAroundCenter(nextScale) {
+  const wrap = $("#canvasWrap");
+  const next = Math.min(2.0, Math.max(0.35, nextScale));
+  const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2;
+  view.x = cx - (cx - view.x) * (next / view.scale);
+  view.y = cy - (cy - view.y) * (next / view.scale);
+  view.scale = next;
+  applyTransform(true);
+}
+
+function startAiPreview() {
+  let count = 0;
+  for (const n of state.nodes) {
+    if ((n.effective_status === "invalidated" || n.effective_status === "proposed") && n.proposal) {
+      const act = AI_TO_ACT[n.proposal.action];
+      if (!act) continue;
+      if (act === "rebind") {
+        const ps = (n.proposal.suggested_parents && n.proposal.suggested_parents.length)
+          ? n.proposal.suggested_parents.filter(Boolean)
+          : [defaultRebindTarget(n)].filter(Boolean);
+        selections[n.uid] = { action: "rebind", parents: ps };
+      } else if (act === "replace") {
+        selections[n.uid] = { action: "replace", new_uid: defaultReplaceUid(n), text: n.proposal.suggested_text || n.text };
+      } else {
+        selections[n.uid] = { action: act };
+      }
+      count++;
+    }
+  }
+  if (!count) { toast(t("toast_no_ai")); return; }
+  previewMode = true;
+  previewView = "after";
+  renderAll(false);
+  toast(t("toast_preview_on", { n: count }));
+}
+
+function simulateLocally(actions) {
+  rebuildIndex();
+  state.overrides = state.overrides || [];
+  const discardedNow = [];
+  for (const a of actions) {
+    const n = U[a.uid]; if (!n) continue;
+    const aiAct = n.proposal ? AI_TO_ACT[n.proposal.action] : null;
+    if (aiAct && aiAct !== a.action) {
+      state.overrides = state.overrides.filter(o => o.id !== a.uid);
+      state.overrides.push({ id: a.uid, ai_recommended: n.proposal.action, human_action: actLabel(a.action) || a.action, reason: a.reason || "" });
+    }
+    if (a.action === "approve" || a.action === "revalidate") { n.status = "active"; n.effective_status = "active"; n.mark = null; }
+    else if (a.action === "rebind") {
+      n.parents = (a.parents || []).map(pid => ({ uid: pid, role: "前提" }));
+      n.status = "active"; n.effective_status = "active"; n.mark = null;
+    } else if (a.action === "replace") {
+      const newUid = (a.new_uid || defaultReplaceUid(n)).trim();
+      const newText = (a.text || n.text).trim();
+      const inheritedParents = (n.parents || []).filter(p => U[p.uid] && !["discarded", "invalidated"].includes(U[p.uid].effective_status)).map(p => ({ uid: p.uid, role: p.role || "前提" }));
+      const newNode = {
+        uid: newUid, kind: "spec", origin: n.origin || "整理", status: "active", effective_status: "active",
+        text: newText, path: n.path, line: (n.line || 0) + 1, recorded_at: new Date().toISOString(),
+        parents: inheritedParents, children: [], mark: null, proposal: null,
+        journal: [{ ts: new Date().toISOString(), op: "replace", actor: "human", reason: a.reason || `${n.uid} から差し替え` }]
+      };
+      state.nodes.push(newNode);
+      U[newUid] = newNode;
+      n.status = "discarded"; n.effective_status = "discarded"; n.mark = null;
+      n.discard = { reason: a.reason || `${newUid} へ差し替え`, at: new Date().toISOString(), replaced_by: [newUid], replaced_text: newText };
+      discardedNow.push(n.uid);
+    } else if (a.action === "discard") {
+      n.status = "discarded"; n.effective_status = "discarded"; n.mark = null;
+      n.discard = { reason: a.reason || "UIで破棄を確定", at: new Date().toISOString(), replaced_by: [], discarded_by: a.discarded_by || [] };
+      discardedNow.push(n.uid);
+    }
+    n.proposal = null;
+  }
+  state.nodes.forEach(n => n.children = []);
+  state.nodes.forEach(n => n.parents.forEach(p => { if (U[p.uid]) U[p.uid].children.push(n.uid); }));
+  const q = [...discardedNow];
+  while (q.length) {
+    const pid = q.shift();
+    const pnode = U[pid];
+    const repls = replList(pnode?.discard?.replaced_by);
+    const replTexts = Object.fromEntries(repls.filter(r => U[r]).map(r => [r, U[r].text]));
+    for (const cid of (pnode?.children || [])) {
+      const ch = U[cid];
+      if (ch && ch.effective_status !== "discarded") {
+        ch.effective_status = "invalidated";
+        ch.mark = {
+          uid: cid,
+          direct: discardedNow.includes(pid),
+          reasons: discardedNow.includes(pid) ? [{ parent: pid, role: "前提", cause: "parent_discarded", cause_label: "親の破棄", recorded_text: pnode.text, current_text: pnode.text, replaced_by: repls, replacement_texts: replTexts }] : []
+        };
+        q.push(cid);
+      }
+    }
+  }
+}
+
+async function commitSelections() {
+  if (isSaving) return;
+  const reason = $("#reasonInput").value.trim();
+  const actions = Object.entries(selections).map(([uid, s]) => ({
+    uid, action: s.action, parents: s.parents || [], new_uid: s.new_uid || "", text: s.text || "", discarded_by: s.discarded_by || [], reason
+  }));
+  if (!actions.length) return;
+  const cBtn = $("#commitBtn"), pvBtn = $("#pvApproveBtn");
+  const prevC = cBtn?.innerHTML, prevPv = pvBtn?.innerHTML;
+  isSaving = true;
+  if (cBtn) { cBtn.disabled = true; cBtn.innerHTML = `<span class="spin"></span>${t("saving")}`; }
+  if (pvBtn) { pvBtn.disabled = true; pvBtn.innerHTML = `<span class="spin"></span>${t("saving")}`; }
+  try {
+    if (IS_SERVER && !isStaticDemo) {
+      const qParam = currentProject ? `?project=${encodeURIComponent(currentProject)}` : "";
+      const res = await fetch(`/api/actions${qParam}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actions }) });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(t("toast_err_commit", { err: data.error || "commit failed" }));
+        await loadState();
+        return;
+      }
+      state = data.state;
+      selections = {}; previewMode = false; previewTableOpen = false; $("#reasonInput").value = "";
+      rebuildIndex();
+      renderAll(false);
+      toast(t("toast_saved", { n: data.applied.length }));
+    } else {
+      simulateLocally(actions);
+      selections = {}; previewMode = false; previewTableOpen = false; $("#reasonInput").value = "";
+      renderAll(false);
+      toast(isStaticDemo ? t("toast_demo_saved", { n: actions.length }) : t("toast_saved", { n: actions.length }));
+    }
+  } catch (err) {
+    toast(t("toast_err_commit", { err: err?.message || String(err) }));
+  } finally {
+    isSaving = false;
+    if (cBtn && prevC) cBtn.innerHTML = prevC;
+    if (pvBtn && prevPv) { pvBtn.disabled = false; pvBtn.innerHTML = prevPv; }
+    renderDock();
+  }
+}
+
+function parseHashTarget() {
+  const raw = String(location.hash || "").replace(/^#/, "").trim();
+  if (!raw) return { uid: "", tab: "" };
+  if (raw.includes("=")) {
+    const p = new URLSearchParams(raw);
+    return { uid: decodeURIComponent(p.get("node") || p.get("uid") || ""), tab: p.get("tab") || "" };
+  }
+  return { uid: decodeURIComponent(raw), tab: "" };
+}
+
+function syncHash(uid) {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (projectsList.length > 1 && currentProject) params.set("project", currentProject);
+    else if (!currentProject) params.delete("project");
+    const qs = params.toString();
+    const base = location.pathname + (qs ? `?${qs}` : "");
+    const next = uid ? `${base}#${encodeURIComponent(uid)}` : base;
+    history.replaceState(null, "", next);
+  } catch {}
+}
+
+function applyHashFocus(recenter = true) {
+  const { uid, tab } = parseHashTarget();
+  if (!uid || !U[uid]) return false;
+  focus = uid;
+  activeDocPath = U[focus]?.path || activeDocPath;
+  if (["review", "detail", "docflow", "meta"].includes(tab)) drawerTab = tab;
+  else drawerTab = defaultTabForNode(focus);
+  if (recenter) {
+    renderAll(false);
+    centerOn(focus);
+  }
+  return true;
+}
+
+const EMBEDDED_STATE = window.SDD_UI_EMBEDDED || null;
+let isStaticDemo = Boolean(window.SDD_UI_DEMO || EMBEDDED_STATE);
+
+async function loadProjects() {
+  if (!IS_SERVER) return;
+  try {
+    let data = null;
+    if (!isStaticDemo) {
+      try {
+        const res = await fetch("/api/projects");
+        if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+          data = await res.json();
+        }
+      } catch {}
+    }
+    if (!data) {
+      const demoRes = await fetch("./demo-data/projects.json");
+      if (!demoRes.ok) return;
+      data = await demoRes.json();
+      isStaticDemo = true;
+    }
+    const syncBtn = $("#syncBtn");
+    if (syncBtn && isStaticDemo) syncBtn.hidden = true;
+    projectsList = data.projects || [];
+    const urlProj = new URLSearchParams(location.search).get("project");
+    if (!currentProject) {
+      if (urlProj && projectsList.some(p => p.id === urlProj)) currentProject = urlProj;
+      else currentProject = data.default || (projectsList[0]?.id || "");
+    }
+    const sel = $("#projectSelect");
+    if (sel && projectsList.length > 1) {
+      sel.innerHTML = projectsList.map(p => `<option value="${esc(p.id)}"${p.id === currentProject ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+      sel.hidden = false;
+      const hashUid = parseHashTarget().uid;
+      syncHash(hashUid);
+    }
+  } catch {}
+}
+
+async function loadState() {
+  if (EMBEDDED_STATE) {
+    const syncBtn = $("#syncBtn");
+    if (syncBtn) syncBtn.hidden = true;
+    loadError = "";
+    state = structuredClone(EMBEDDED_STATE);
+    selections = {}; previewMode = false;
+    rebuildIndex();
+    if (!applyHashFocus(false)) {
+      focus = null;
+      manualActionsOpen = false;
+    }
+    renderAll(true);
+    return;
+  }
+  if (IS_SERVER) {
+    try {
+      await loadProjects();
+      const stateUrl = isStaticDemo
+        ? `./demo-data/${encodeURIComponent(currentProject || (projectsList[0]?.id || "default"))}.json`
+        : `/api/state${currentProject ? `?project=${encodeURIComponent(currentProject)}` : ""}`;
+      const res = await fetch(stateUrl);
+      if (res.ok) {
+        loadError = "";
+        state = await res.json();
+        selections = {}; previewMode = false;
+        rebuildIndex();
+        if (!applyHashFocus(false)) {
+          focus = null;
+          manualActionsOpen = false;
+        }
+        renderAll(true);
+        return;
+      }
+      const errData = await res.json().catch(() => ({}));
+      loadError = errData.error || `HTTP ${res.status}`;
+    } catch (err) {
+      loadError = t("err_no_server");
+    }
+  } else {
+    loadError = t("err_open_via_server");
+  }
+  state = structuredClone(EMPTY_STATE);
+  selections = {}; previewMode = false;
+  rebuildIndex();
+  renderAll(true);
+  toast(t("toast_fetch_err", { err: loadError }));
+}
+
+window.addEventListener("hashchange", () => { applyHashFocus(true); });
+
+// Pan & Zoom
+const wrap = $("#canvasWrap");
+let drag = null;
+wrap.addEventListener("pointerdown", e => {
+  if (e.target.closest(".node-card")) return;
+  drag = { x: e.clientX - view.x, y: e.clientY - view.y };
+  wrap.classList.add("panning");
+});
+window.addEventListener("pointermove", e => {
+  if (drag) { view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; applyTransform(false); }
+  if (resizing) {
+    drawerWidth = Math.min(Math.floor(window.innerWidth * 0.74), Math.max(380, window.innerWidth - e.clientX));
+    $("#drawer").style.width = drawerWidth + "px";
+  }
+});
+window.addEventListener("pointerup", () => { drag = null; resizing = false; wrap.classList.remove("panning"); $("#resizer").classList.remove("dragging"); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    // トラックパッドのピンチイン・ピンチアウト / Ctrl(Cmd)+ホイール -> ズーム
+    const factor = Math.exp(-e.deltaY * 0.008);
+    const next = Math.min(2.0, Math.max(0.35, view.scale * factor));
+    const rect = wrap.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    view.x = cx - (cx - view.x) * (next / view.scale);
+    view.y = cy - (cy - view.y) * (next / view.scale);
+    view.scale = next;
+    applyTransform(true);
+  } else {
+    // 通常の2本指スクロール / マウスホイール -> 上下左右のパン（スクロール）
+    view.x -= e.deltaX;
+    view.y -= e.deltaY;
+    applyTransform(false);
+  }
+}, { passive: false });
+
+// Resizable drawer handle
+let resizing = false;
+$("#resizer").addEventListener("pointerdown", e => { e.preventDefault(); resizing = true; $("#resizer").classList.add("dragging"); });
+
+document.addEventListener("click", async e => {
+  const pop = $("#menuPop");
+  if (pop && !pop.hidden && !e.target.closest(".menu-wrap")) {
+    pop.hidden = true;
+    $("#menuBtn")?.setAttribute("aria-expanded", "false");
+  }
+  const card = e.target.closest(".node-card");
+  if (card) { focus = card.dataset.uid; drawerTab = defaultTabForNode(focus); activeDocPath = U[focus]?.path || activeDocPath; syncHash(focus); renderGraph(); renderDrawer(); return; }
+  const laneBtn = e.target.closest("#laneTabs button");
+  if (laneBtn) { lane = laneBtn.dataset.lane; renderAll(false); return; }
+  const jump = e.target.closest("[data-jump]");
+  if (jump) { focus = jump.dataset.jump; drawerTab = defaultTabForNode(focus); activeDocPath = U[focus]?.path || activeDocPath; syncHash(focus); renderGraph(); renderDrawer(); centerOn(focus); return; }
+  const dtab = e.target.closest("[data-dtab]");
+  if (dtab) { drawerTab = dtab.dataset.dtab; renderDrawer(); return; }
+  const dmode = e.target.closest("[data-diffmode]");
+  if (dmode) { diffMode = dmode.dataset.diffmode; renderDrawer(); return; }
+  if (e.target.id === "closeDrawer") { focus = null; syncHash(""); renderGraph(); renderDrawer(); return; }
+  if (e.target.id === "layoutBtn") { layoutMode = activeLayoutMode() === "stage" ? "causal" : "stage"; renderAll(true); return; }
+  const expChunk = e.target.closest("[data-expand-chunk]");
+  if (expChunk) {
+    const cid = expChunk.dataset.expandChunk;
+    document.querySelectorAll(`.${cid}`).forEach(el => el.classList.remove("diff-chunk-hidden"));
+    expChunk.remove();
+    return;
+  }
+  if (e.target.id === "toggleManualBtn") { manualActionsOpen = !manualActionsOpen; renderDrawer(); return; }
+  if (e.target.id === "propOnlyBtn") { propOnly = !propOnly; renderAll(false); return; }
+  if (e.target.id === "clusterBtn") { clusterOnly = !clusterOnly; renderAll(true); return; }
+  if (e.target.id === "copyLinkBtn" && focus) {
+    const hashRef = location.href && !location.href.startsWith("about:") ? `${location.href.split("#")[0]}#${encodeURIComponent(focus)}` : `#${focus}`;
+    navigator.clipboard?.writeText(hashRef).then(() => toast(t("toast_link_copied", { uid: focus }))).catch(() => toast(`#${focus}`));
+    return;
+  }
+  if (e.target.id === "copyBodyBtn" && focus && U[focus]) {
+    navigator.clipboard?.writeText(U[focus].text).then(() => toast(t("toast_body_copied"))).catch(() => { $("#bodyTextarea")?.select(); toast(t("toast_body_selected")); });
+    return;
+  }
+  const adopt = e.target.closest("[data-adopt]");
+  if (adopt && focus) {
+    const prevUid = focus;
+    const act = adopt.dataset.adopt;
+    if (act === "rebind") {
+      const ps = (U[prevUid]?.proposal?.suggested_parents && U[prevUid].proposal.suggested_parents.length)
+        ? U[prevUid].proposal.suggested_parents.filter(Boolean)
+        : [adopt.dataset.rebind].filter(Boolean);
+      selections[prevUid] = { action: "rebind", parents: ps };
+    } else if (act === "replace") {
+      selections[prevUid] = { action: "replace", new_uid: defaultReplaceUid(U[prevUid]), text: U[prevUid].proposal?.suggested_text || U[prevUid].text };
+    } else {
+      selections[prevUid] = { action: act };
+    }
+    const goNext = adopt.dataset.next === "1";
+    if (!goNext) {
+      renderAll(false);
+      toast(t("toast_prop_selected", { uid: prevUid }));
+      return;
+    }
+    const ordered = visibleNodes();
+    const curIdx = ordered.findIndex(x => x.uid === prevUid);
+    const rotated = curIdx >= 0 ? [...ordered.slice(curIdx + 1), ...ordered.slice(0, curIdx)] : ordered;
+    const nextNode = rotated.find(x => (x.effective_status === "proposed" || x.effective_status === "invalidated") && !selections[x.uid] && x.proposal)
+      || rotated.find(x => (x.effective_status === "proposed" || x.effective_status === "invalidated") && !selections[x.uid]);
+    if (nextNode) {
+      focus = nextNode.uid;
+      drawerTab = defaultTabForNode(focus);
+      activeDocPath = nextNode.path || activeDocPath;
+      syncHash(focus);
+      renderAll(false);
+      centerOn(focus);
+      toast(t("toast_prop_next", { prev: prevUid, next: focus }));
+    } else {
+      renderAll(false);
+      toast(t("toast_prop_done", { prev: prevUid }));
+    }
+    return;
+  }
+  const actBtn = e.target.closest("[data-act]");
+  if (actBtn) {
+    const uid = actBtn.dataset.uid, act = actBtn.dataset.act;
+    if (selections[uid]?.action === act) delete selections[uid];
+    else if (act === "rebind") {
+      const selEl = $("#rebindSelect");
+      const target = selEl ? selEl.value : defaultRebindTarget(U[uid]);
+      selections[uid] = { action: "rebind", parents: target ? [target] : [] };
+    } else if (act === "replace") {
+      const n = U[uid];
+      selections[uid] = { action: "replace", new_uid: defaultReplaceUid(n), text: n.proposal?.suggested_text || n.text };
+    } else selections[uid] = { action: act };
+    renderAll(false); return;
+  }
+  if (e.target.id === "previewAiBtn") startAiPreview();
+  else if (e.target.id === "pvAfterBtn") { previewView = "after"; renderAll(false); }
+  else if (e.target.id === "pvBeforeBtn") { previewView = "before"; renderAll(false); }
+  else if (e.target.id === "pvTableToggle") { previewTableOpen = !previewTableOpen; renderPreviewRibbon(); }
+  else if (e.target.id === "pvCancelBtn") { previewMode = false; previewTableOpen = false; selections = {}; renderAll(false); toast(t("toast_preview_cancel")); }
+  else if (e.target.id === "pvApproveBtn" || e.target.id === "commitBtn") await commitSelections();
+  else if (e.target.id === "zoomIn") zoomAroundCenter(view.scale * 1.18);
+  else if (e.target.id === "zoomOut") zoomAroundCenter(view.scale * 0.85);
+  else if (e.target.id === "zoom100") zoomAroundCenter(1.0);
+  else if (e.target.id === "zoomFit") fitView();
+  else if (e.target.id === "clearSelBtn") { selections = {}; previewMode = false; previewTableOpen = false; renderAll(false); }
+  else if (e.target.id === "menuBtn") {
+    const pop = $("#menuPop");
+    const open = pop.hidden;
+    pop.hidden = !open;
+    e.target.setAttribute("aria-expanded", String(open));
+    return;
+  }
+  else if (e.target.dataset?.lang && I18N[e.target.dataset.lang]) {
+    currentLang = e.target.dataset.lang;
+    try { localStorage.setItem("sdd-ui-lang", currentLang); } catch {}
+    applyStaticI18n();
+    renderAll(false);
+    $("#menuPop").hidden = true;
+    $("#menuBtn").setAttribute("aria-expanded", "false");
+  }
+  else if (e.target.id === "themeBtn") {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    $("#menuPop").hidden = true;
+    $("#menuBtn").setAttribute("aria-expanded", "false");
+  }
+  else if (e.target.id === "syncBtn" && IS_SERVER) {
+    const btn = e.target;
+    if (btn.disabled) return;
+    const prev = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spin"></span>${t("loading_dots")}`;
+    try {
+      const qParam = currentProject ? `?project=${encodeURIComponent(currentProject)}` : "";
+      const res = await fetch(`/api/sync${qParam}`, { method: "POST" }); const d = await res.json();
+      if (res.ok) { state = d.state; rebuildIndex(); renderAll(false); toast(d.synced.length ? t("toast_synced", { n: d.synced.length }) : t("toast_sync_none")); }
+      else toast(t("toast_err_sync", { err: d.error || `HTTP ${res.status}` }));
+    } catch (err) {
+      toast(t("toast_err_sync", { err: err?.message || String(err) }));
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = prev;
+    }
+  }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "replaceUidInput" && focus && selections[focus]?.action === "replace") {
+    selections[focus].new_uid = e.target.value;
+  } else if (e.target.id === "replaceTextInput" && focus && selections[focus]?.action === "replace") {
+    selections[focus].text = e.target.value; renderDock();
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "rebindSelect" && focus && selections[focus]?.action === "rebind") {
+    selections[focus].parents = [e.target.value]; renderAll(false);
+  } else if (e.target.id === "discardBySelect" && focus && selections[focus]) {
+    selections[focus].discarded_by = e.target.value ? [e.target.value] : [];
+    renderAll(false);
+  } else if (e.target.id === "docFlowSelect") {
+    activeDocPath = e.target.value; renderDrawer();
+  } else if (e.target.id === "projectSelect") {
+    currentProject = e.target.value;
+    focus = null;
+    syncHash("");
+    loadState();
+  }
+});
+function computeSearchHits() {
+  const q = query.trim().toLowerCase();
+  if (!q) { searchHits = []; searchIdx = -1; return; }
+  const proj = computePreviewProjection();
+  const showAfter = previewMode && previewView === "after";
+  const effOf = n => showAfter ? proj[n.uid].after : n.effective_status;
+  searchHits = visibleNodes().filter(n =>
+    (lane === "all" || effOf(n) === lane) &&
+    (!propOnly || (Boolean(n.proposal) && effOf(n) !== "discarded")) &&
+    (
+      (n.uid || "").toLowerCase().includes(q) ||
+      (n.title || "").toLowerCase().includes(q) ||
+      (n.body || "").toLowerCase().includes(q) ||
+      (n.text || "").toLowerCase().includes(q) ||
+      (n.path || "").toLowerCase().includes(q)
+    )
+  ).map(n => n.uid);
+}
+
+function updateSearchBarUI() {
+  const q = query.trim();
+  const cnt = $("#searchCount");
+  if (!q) {
+    cnt.hidden = true;
+    return;
+  }
+  cnt.hidden = false;
+  cnt.textContent = searchHits.length ? `${searchIdx + 1}/${searchHits.length}` : t("search_zero");
+}
+
+function jumpSearch(delta) {
+  computeSearchHits();
+  if (!searchHits.length) { searchIdx = -1; updateSearchBarUI(); renderGraph(); return; }
+  if (delta === 0) {
+    const existing = searchHits.indexOf(focus);
+    searchIdx = existing >= 0 ? existing : 0;
+  } else {
+    searchIdx = (searchIdx + delta + searchHits.length) % searchHits.length;
+  }
+  focus = searchHits[searchIdx];
+  drawerTab = defaultTabForNode(focus);
+  activeDocPath = U[focus]?.path || activeDocPath;
+  syncHash(focus);
+  updateSearchBarUI();
+  renderGraph();
+  renderDrawer();
+  centerOn(focus);
+}
+
+$("#searchInput").addEventListener("input", e => {
+  query = e.target.value;
+  if (!query.trim()) {
+    searchHits = []; searchIdx = -1;
+    updateSearchBarUI();
+    renderGraph();
+    return;
+  }
+  jumpSearch(0);
+});
+$("#searchInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && query.trim()) {
+    e.preventDefault();
+    jumpSearch(e.shiftKey ? -1 : 1);
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("#searchInput").focus(); }
+  else if (e.key === "Escape" && focus) { focus = null; syncHash(""); renderGraph(); renderDrawer(); }
+});
+applyStaticI18n();
+loadState();
+</script>
+</body>
+</html>

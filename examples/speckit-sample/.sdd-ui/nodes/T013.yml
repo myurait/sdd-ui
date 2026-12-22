@@ -6,21 +6,20 @@ location:
   path: specs/001-webhook-dispatcher/tasks.md
   anchor: T013
 parents:
-- id: US-2
-  role: 前提
-  hash: lYBXxRNd0WFtsrJLN_1LqzgcPzdcZIBWdCMGYrz6RdM=
-- id: T003
-  role: 前提
-  hash: Whwx-eeWZmzIYeHpy-i-YMg-Q3tb83TxxvKhiyt1zfk=
-- id: T008
-  role: 前提
-  hash: 4wHXBGz3UvRS2A5lcfqkgb59BjE-dxqJeTQ9O-dGRVU=
-- id: T009
-  role: 前提
-  hash: -XlJd2FHxLSm8vkNEyfD-hsELdQzPDvtDeRMB3jeHXw=
-text: '[US2] Add integration test suite for SSRF guard, dual-secret rotation, and
-  circuit breaker recovery (depends on T003, T008, T009)'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  - id: US-2
+    role: 前提
+    hash: Q2Jg_orNLyYfYa_Sapx4waRWCs6N4f2kPvsJhD_OFRs
+  - id: T003
+    role: 前提
+    hash: LxIMPEIOjYYSQIrjy9Y-CoDIZeWOvoGwTMY1850MJTc
+  - id: T008
+    role: 前提
+    hash: MUkjZQXAo-EEomPOoqC2-YuQKmblf0pQynqTMvp2aRM
+  - id: T009
+    role: 前提
+    hash: 7WYooHvoTZ4O1NITAFIo28XkTwWlR0vkxHmHjd2CB7c
+text: "[US2] Add integration test suite for SSRF guard, dual-secret rotation, and circuit breaker recovery (depends on T003, T008, T009)"
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

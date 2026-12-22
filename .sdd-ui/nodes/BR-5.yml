@@ -6,33 +6,24 @@ location:
   path: aidlc/spaces/default/intents/01-sdd-ui-core/construction/core/functional-design/business-rules.md
   anchor: BR-5
 parents:
-- id: FR-4
-  role: 前提
-  hash: 4kENTmGGjW4XCr1-AazFUmIGKxgPTMaDDScQzE-Qkiw=
-- id: ADR-005
-  role: 前提
-  hash: HY9brVmAH2qUjlZeVocdoXYjnsX87SKVs6PyzyFiXZ4=
-- id: QA-e9l56cvo
-  role: 前提
-  hash: ekFA3z9K72x-wakRxH8aiPowYbIypv6N4fUg9Kg8DCE=
-text: 'Intra-Stage Sub-Column and Topological Wave Layout
-
+  - id: FR-4
+    role: 前提
+    hash: r7agw198I5001gqpGR5migOQ0W8yvsA3H47BZIcsZP0
+  - id: ADR-005@2
+    role: 前提
+    hash: 7j7oozevtcfYjXZaYrO8rwNAsLRaTODOWGAF9gw-QPg
+  - id: QA-rudpk39q
+    role: 前提
+    hash: ENWtfCj8SI1tYnHl53VyJWOXYSJ4eKT-VW-EbZ4w1B4
+text: |-
+  Intra-Stage Sub-Column and Topological Wave Layout
   Derived from FR-4, ADR-005, and Q2.
 
-
-  Within each lifecycle stage column, the DAG canvas applies deterministic sub-column
-  partitioning:
-
-  1. AI-DLC stages partition into `Root Specs → Q&A → Derived Specs` with a subtle
-  visual divider.
-
-  2. SDD specification files (`spec.md` / `requirements.md`) partition into `Stories
-  → Requirements → Q&A → Criteria` so edges flow left-to-right.
-
-  3. Task stages (`tasks.md`) partition into topological waves (`Step 1..N`) computed
-  from intra-stage `depends on` edges, or wrap cleanly into compact multi-column grids
-  when flat lists exceed 12 cards.'
-recorded_at: '2026-12-21T02:49:18Z'
-verbatim_ref: ''
+  Within each lifecycle stage column, the DAG canvas applies deterministic sub-column partitioning:
+  1. AI-DLC stages partition into `Root Specs → Q&A → Derived Specs` with a subtle visual divider.
+  2. SDD specification files (`spec.md` / `requirements.md`) partition into `Stories → Requirements → Q&A → Criteria` so edges flow left-to-right.
+  3. Task stages (`tasks.md`) partition into topological waves (`Step 1..N`) computed from intra-stage `depends on` edges, or wrap cleanly into compact multi-column grids when flat lists exceed 12 cards.
+recorded_at: 2026-12-21T11:53:14Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false

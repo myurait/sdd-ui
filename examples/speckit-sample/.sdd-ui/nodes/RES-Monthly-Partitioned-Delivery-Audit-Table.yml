@@ -6,23 +6,19 @@ location:
   path: specs/001-webhook-dispatcher/research.md
   anchor: RES-Monthly-Partitioned-Delivery-Audit-Table
 parents:
-- id: FR-006
-  role: 前提
-  hash: 9o_ev6gBvEsXjYZilk-lpSw0JL5SrnWu_sl9HF9PLis=
-- id: FR-007
-  role: 前提
-  hash: qSzaT7cWGatmSx6yi1XFkNxUq4DqAIQONl6vFicPINc=
-text: 'Monthly Partitioned Delivery Audit Table
-
+  - id: FR-006
+    role: 前提
+    hash: QB4u3PcpTSn1xsdT2b5ebrxTKD30xXzYElmxd5cYD6I
+  - id: FR-007
+    role: 前提
+    hash: b7TznfbAXSy-i-oXN7IM9Jj2N1qJLZ3orf1d5IVettA
+text: |-
+  Monthly Partitioned Delivery Audit Table
   Related to FR-006 and FR-007.
 
-
-  - **Choice**: Partition `delivery_attempts` by month on `created_at`, dropping partitions
-  older than 30 days automatically and capping stored response snippets at 4 KB.
-
-  - **Rationale**: Constant-time retention cleanup without table vacuum bloat, while
-  keeping replay queries fast via `(tenant_id, endpoint_id, status, created_at)` index.'
-recorded_at: '2026-12-21T02:53:33Z'
-verbatim_ref: ''
+  - **Choice**: Partition `delivery_attempts` by month on `created_at`, dropping partitions older than 30 days automatically and capping stored response snippets at 4 KB.
+  - **Rationale**: Constant-time retention cleanup without table vacuum bloat, while keeping replay queries fast via `(tenant_id, endpoint_id, status, created_at)` index.
+recorded_at: 2026-12-21T11:53:53Z
+verbatim_ref: ""
 replaced_by: []
 baseline: false
