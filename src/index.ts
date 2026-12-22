@@ -1,5 +1,6 @@
 export * from "./adopt.js";
 export * from "./aidlc.js";
+export * from "./auto-view.js";
 export * from "./aidlc-version.js";
 export * from "./config.js";
 export * from "./context.js";

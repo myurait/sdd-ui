@@ -54,6 +54,16 @@ SDD 開発では `requirements.md` / `spec.md` / `research.md` / `data-model.md`
 
 Node.js 20 以上が必要です。
 
+### まず 1 コマンドで試す（初期化不要・リポジトリ無汚染）
+
+```bash
+# 既存の AI-DLC / Kiro / GitHub Spec Kit リポジトリ直下で実行するだけ
+# .sdd-ui/ を作らずに自動検出して単一 HTML ビューを出力・表示します
+npx sdd-ui view --open
+```
+
+### 継続運用（承認 UI・失効ゲート付き）
+
 ```bash
 # npx でそのまま実行（または npm i -g sdd-ui でグローバル導入）
 npm i -g sdd-ui
@@ -95,7 +105,7 @@ sdd-ui eval             # DAG非循環・下流結合率・最大Blast Radius比
 | `sdd-ui adopt` | 明示参照から親リンク候補を決定論的に推論し提案を作成 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | AI 提案を作成（`approve`, `revalidate`, `rebind`, `replace`, `discard` および日・中表記対応） |
 | `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 対話型のローカル承認 Web UI を起動（待ち受けは `127.0.0.1` 専用。Tailscale Serve やリバースプロキシ経由で開くときは、その `Host` を `--allow-host` で許可） |
-| `sdd-ui view [-o <path>] [--open]` | サーバー不要で開ける単一 HTML ビューを出力（既定: `.sdd-ui/.view/index.html`） |
+| `sdd-ui view [-o <path>] [--open]` | サーバー不要で開ける単一 HTML ビューを出力（`.sdd-ui/` 未初期化時は AI-DLC / Kiro / Spec Kit を自動検出してリポ無汚染で出力） |
 | `sdd-ui check [--strict] [--json]` | 失効・未承認を検査（`--strict` は未解消があれば終了コード 2） |
 | `sdd-ui eval [--json]` | 結合率・最大階層・単体成文率・最大 Blast Radius 比を出力 |
 | `sdd-ui context` | AI プロンプト向けに有効仕様と参照禁止（失効・破棄）一覧を出力 |

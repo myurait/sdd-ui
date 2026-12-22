@@ -52,6 +52,14 @@
 
 ## 快速开始
 
+### 一条命令零配置体验（不创建 `.sdd-ui/`）
+
+```bash
+# 在任意现有 AI-DLC / Kiro / GitHub Spec Kit 仓库根目录直接运行
+# 自动识别规范目录并导出单文件 HTML，完全不修改仓库文件
+npx sdd-ui view --open
+```
+
 ### 安装 / 运行（需要 Node.js >= 20）
 
 ```bash
@@ -119,7 +127,7 @@ sdd-ui eval
 | `sdd-ui adopt` | 基于显式引用确定性推断父节点候选并生成 UI 建议 |
 | `sdd-ui propose <UID> --action <act> --text <reason>` | 创建 AI 审批建议（支持 `approve`/`revalidate`/`rebind`/`replace`/`discard` 及中文/日文别名） |
 | `sdd-ui ui [--port 8765] [--add-repo <path>] [--allow-host <host[:port]>]` | 启动本地交互式审批 Web UI（仅监听 `127.0.0.1`；通过 Tailscale Serve 或反向代理访问时，用 `--allow-host` 放行对应的 `Host`） |
-| `sdd-ui view [-o <path>] [--open]` | 导出无需服务器的单文件 HTML 视图（可直接 `file://` 打开） |
+| `sdd-ui view [-o <path>] [--open]` | 导出无需服务器的单文件 HTML 视图（可直接 `file://` 打开；未初始化 `.sdd-ui/` 时自动检测 AI-DLC / Kiro / Spec Kit） |
 | `sdd-ui check [--strict] [--json]` | 检查失效与待审批项（`--strict` 在阻断时返回退出码 2） |
 | `sdd-ui eval [--json]` | 输出关联率、最大层级、单条成文率与最大影响半径比 |
 | `sdd-ui context` | 导出供 AI 提示词使用的有效规范与禁止引用（失效/废弃）清单 |

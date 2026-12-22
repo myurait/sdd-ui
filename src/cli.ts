@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { adoptUnparented, formatAdoptText } from "./adopt.js";
 import { importRecord } from "./aidlc.js";
+import { exportZeroConfigHtml } from "./auto-view.js";
 import { buildContext, formatContextMarkdown } from "./context.js";
 import { SddUiError } from "./errors.js";
 import { evaluateWorkspace, formatEvalText } from "./eval-metrics.js";
@@ -27,7 +28,7 @@ import {
   type ReplaceItemInput,
 } from "./records.js";
 import { importSdd } from "./sdd.js";
-import { findStore, STORE_DIRNAME, targetStore } from "./store.js";
+import { findStore, STORE_DIRNAME, STORE_ENV, targetStore } from "./store.js";
 import { syncDocuments } from "./sync.js";
 import { exportStaticHtml, normalizeAllowedHost, serveUi } from "./ui-server.js";
 import {
@@ -761,9 +762,29 @@ export async function runCli(argv: string[]): Promise<number> {
         printHelp();
         return 0;
       }
-      const store = findStore(optionalString(parsed.values, "store"), process.env);
-      const repo = optionalString(parsed.values, "repo") || path.dirname(store);
-      const outFile = exportStaticHtml(store, repo, {
+      const explicitStore = optionalString(parsed.values, "store");
+      const explicitRepo = optionalString(parsed.values, "repo");
+      let store: string | null = null;
+      if (explicitStore || process.env[STORE_ENV]) {
+        store = findStore(explicitStore, process.env);
+      } else {
+        try {
+          store = findStore(null, process.env, explicitRepo || process.cwd());
+        } catch {
+          store = null;
+        }
+      }
+      if (store) {
+        const repo = explicitRepo || path.dirname(store);
+        const outFile = exportStaticHtml(store, repo, {
+          outPath: optionalString(parsed.values, "out"),
+          openBrowser: boolFlag(parsed.values, "open"),
+        });
+        printLine(`HTML を出力しました: ${outFile}`);
+        return 0;
+      }
+      const repo = explicitRepo || process.cwd();
+      const { outFile } = exportZeroConfigHtml(repo, {
         outPath: optionalString(parsed.values, "out"),
         openBrowser: boolFlag(parsed.values, "open"),
       });

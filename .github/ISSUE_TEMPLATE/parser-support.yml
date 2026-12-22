@@ -1,0 +1,38 @@
+name: SDD / AI-DLC Format & Parser Support
+description: Report a specification format or Markdown syntax that sdd-ui did not parse or link as expected.
+title: "[Parser]: "
+labels: ["parser", "enhancement"]
+body:
+  - type: dropdown
+    id: format
+    attributes:
+      label: SDD / Workflow Format
+      options:
+        - AI-DLC (2.x)
+        - AI-DLC (v1 / aidlc-docs)
+        - Kiro / cc-sdd
+        - GitHub Spec Kit
+        - Standalone Markdown
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample Markdown Snippet (anonymized)
+      description: Paste a minimal anonymized Markdown excerpt (please remove any private/confidential details).
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Nodes & Parent Links
+      description: Which nodes and parent-child links should sdd-ui extract?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Result
+      description: What did `sdd-ui view` or `sdd-ui adopt` output instead?
